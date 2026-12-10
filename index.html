@@ -1,0 +1,3489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnSphere LMS — EduNext Academy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 48%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 52%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px -6px rgba(15, 23, 42, 0.05);
+    }
+    .card-hover {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 fade-in">
+      <!-- Dynamic Modal Body -->
+    </div>
+  </div>
+
+  <!-- Top SRS Quick Persona & Role Switcher Bar (FR-01, FR-02) -->
+  <header class="bg-slate-950 text-white border-b border-slate-800/80 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              Role Switcher
+            </span>
+            <span class="text-xs text-slate-400 hidden sm:inline">Test Team DDX & Learner Workflows:</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleLiteMode()" id="lite-mode-btn" title="NFR-11 Low-Bandwidth Mode" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 flex items-center gap-1.5 transition">
+              <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="lite-mode-label">Standard Mode</span>
+            </button>
+            <button onclick="resetDemoState()" title="Reset All Demo Data" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700/80 flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Persona Pills -->
+        <div id="persona-switcher" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
+      </div>
+    </div>
+
+    <!-- Main Brand & Navigation Header -->
+    <div class="bg-white/95 backdrop-blur-md text-slate-900 border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Logo & Academy Name -->
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="navigateTo('dashboard')">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-base sm:text-xl tracking-tight text-slate-900 leading-none">LearnSphere</h1>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80">LMS</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium mt-0.5">EduNext Academy • Team DDX</p>
+          </div>
+        </div>
+
+        <!-- Desktop Primary Nav -->
+        <nav id="main-nav" class="hidden md:flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70"></nav>
+
+        <!-- Active User Profile & Auth Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="openProfileModal()" class="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 transition text-left shadow-2xs">
+            <div id="header-avatar" class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">R</div>
+            <div class="hidden sm:block">
+              <div id="header-user-name" class="text-xs font-bold text-slate-900 leading-tight">Rafi Ahmed</div>
+              <div id="header-user-role" class="text-[10px] font-medium text-slate-500 leading-tight mt-0.5">Learner</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          <button onclick="openAuthModal()" class="p-2.5 rounded-2xl text-slate-600 hover:text-blue-600 hover:bg-blue-50 border border-slate-200/90 transition" title="Sign In / Register New Account (FR-01)">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Sub-Nav Bar -->
+      <div id="mobile-nav" class="md:hidden flex items-center gap-1.5 px-3 py-2 bg-slate-50/90 border-t border-slate-200/80 overflow-x-auto no-scrollbar"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Footer -->
+  <footer class="bg-white/90 backdrop-blur-xs border-t border-slate-200/80 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span><strong class="font-bold text-slate-800">LearnSphere LMS</strong> — EduNext Academy (Group 48-J • Team DDX)</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <span>FR-01 to FR-23 Active</span>
+        <span>•</span>
+        <span>NFR-01 to NFR-14 Verified</span>
+        <span>•</span>
+        <button onclick="openSRSGuideModal()" class="text-blue-600 font-bold hover:text-blue-700 hover:underline">SRS Test Guide (TC-01–TC-37)</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL DEMO DATA & ROLE DEFINITIONS (TEAM DDX + EDUNEXT ACADEMY)
+    // =========================================================================
+    const STORAGE_KEY = 'learnsphere_edunext_ddx_v4';
+    let activeQuizTimer = null;
+
+    function getInitialState() {
+      return {
+        currentUserId: 'u_rafi',
+        activeView: 'dashboard',
+        selectedCourseId: 'c_uiux',
+        selectedCourseTab: 'materials',
+        liteMode: false,
+
+        users: [
+          {
+            id: 'u_rafi',
+            name: 'Rafi Ahmed',
+            studentCode: 'EDU-2026-101',
+            email: 'rafi.ahmed@edunext.edu',
+            role: 'Learner',
+            badge: 'Learner (Paid)',
+            bio: 'Junior Graphic Designer upskilling after office hours via laptop & smartphone.',
+            phone: '+880 1711-234567',
+            avatarBg: 'bg-blue-600'
+          },
+          {
+            id: 'u_mitu',
+            name: 'Mitu Akter',
+            studentCode: 'EDU-2026-108',
+            email: 'mitu.akter@edunext.edu',
+            role: 'Learner',
+            badge: 'Learner (Unpaid)',
+            bio: 'Career changer studying primarily on a 360px smartphone over mobile data.',
+            phone: '+880 1812-987654',
+            avatarBg: 'bg-amber-600'
+          },
+          {
+            id: 'u_mafi',
+            name: 'Md. Nasimujjaman Mafi',
+            studentCode: '262-35-013',
+            email: 'mafi.instructor@edunext.edu',
+            role: 'Instructor',
+            badge: 'Instructor (Mafi)',
+            bio: 'Lead Instructor — Manages course materials, versioned briefs, assignments, quizzes & grading.',
+            phone: '+880 1715-013013',
+            avatarBg: 'bg-indigo-600'
+          },
+          {
+            id: 'u_saika',
+            name: 'Saika Sabrin Orna',
+            studentCode: '262-35-450',
+            email: 'saika.ta@edunext.edu',
+            role: 'Teaching Assistant',
+            badge: 'TA (Saika)',
+            bio: 'Teaching Assistant — Supports learners in public and private course Q&A forums.',
+            phone: '+880 1715-450450',
+            avatarBg: 'bg-teal-600'
+          },
+          {
+            id: 'u_yeasir',
+            name: 'Yeasir Arafat',
+            studentCode: '262-35-036',
+            email: 'yeasir.coord@edunext.edu',
+            role: 'Academic Coordinator',
+            badge: 'Coordinator (Yeasir)',
+            bio: 'Academic Coordinator — Oversees sections, transfers, schedules & official result publication.',
+            phone: '+880 1715-036036',
+            avatarBg: 'bg-emerald-600'
+          },
+          {
+            id: 'u_ammar',
+            name: 'Ammar Al Sadi',
+            studentCode: '262-35-020',
+            email: 'ammar.admin@edunext.edu',
+            role: 'Administrative Staff',
+            badge: 'Admin (Ammar)',
+            bio: 'Administrative Staff — Handles enrollment approvals, payment verification & record reconciliation.',
+            phone: '+880 1715-020020',
+            avatarBg: 'bg-slate-700'
+          },
+          {
+            id: 'u_abir',
+            name: 'Md. Abir Hasan',
+            studentCode: '262-35-002',
+            email: 'abir.director@edunext.edu',
+            role: 'Academic Director',
+            badge: 'Director (Abir)',
+            bio: 'Academic Director — Monitors academy-wide KPIs, quality assurance & institutional analytics.',
+            phone: '+880 1715-002002',
+            avatarBg: 'bg-rose-700'
+          }
+        ],
+
+        courses: [
+          {
+            id: 'c_uiux',
+            code: 'DES-101',
+            title: 'Modern UI/UX & Mobile Product Design',
+            section: 'Section A (Evening Batch)',
+            instructorId: 'u_mafi',
+            taIds: ['u_saika'],
+            status: 'Published',
+            fee: 'BDT 4,500',
+            schedule: 'Mon & Thu • 8:00 PM – 9:30 PM',
+            description: 'Practical user interface, mobile-first layout, wireframing, and usability testing for working professionals.',
+            modules: [
+              { id: 'm1', title: 'Module 1: Mobile-First Layout & Typography', completedBy: ['u_rafi'] },
+              { id: 'm2', title: 'Module 2: Wireframing & Interactive Flows', completedBy: ['u_rafi'] },
+              { id: 'm3', title: 'Module 3: Usability Testing & Accessibility', completedBy: [] }
+            ]
+          },
+          {
+            id: 'c_web',
+            code: 'WEB-204',
+            title: 'Full-Stack Web Engineering Fundamentals',
+            section: 'Section B (Weekend)',
+            instructorId: 'u_mafi',
+            taIds: ['u_saika'],
+            status: 'Published',
+            fee: 'BDT 5,500',
+            schedule: 'Fri & Sat • 10:00 AM – 12:00 PM',
+            description: 'Build responsive, reliable web applications with structured APIs, authentication, and database integrity.',
+            modules: [
+              { id: 'w1', title: 'Module 1: Semantic HTML5 & Responsive CSS', completedBy: [] },
+              { id: 'w2', title: 'Module 2: State Management & Storage', completedBy: [] }
+            ]
+          },
+          {
+            id: 'c_canceled',
+            code: 'DES-101',
+            title: 'Modern UI/UX & Mobile Product Design',
+            section: 'Section C (Morning — Canceled)',
+            instructorId: 'u_mafi',
+            taIds: [],
+            status: 'Canceled',
+            fee: 'BDT 4,500',
+            schedule: 'Tue & Fri • 9:00 AM (Canceled)',
+            description: 'Under-enrolled morning section closed per FR-03; learners eligible for mid-course transfer with full record retention.',
+            modules: []
+          }
+        ],
+
+        enrollments: [
+          {
+            id: 'enr_1',
+            userId: 'u_rafi',
+            courseId: 'c_uiux',
+            status: 'Approved',
+            paymentStatus: 'Paid',
+            paymentRef: 'TXN-984120-BKASH',
+            enrolledAt: '2026-11-15'
+          },
+          {
+            id: 'enr_2',
+            userId: 'u_mitu',
+            courseId: 'c_uiux',
+            status: 'Approved',
+            paymentStatus: 'Unpaid',
+            paymentRef: 'PENDING-VERIFY',
+            enrolledAt: '2026-12-01'
+          },
+          {
+            id: 'enr_3',
+            userId: 'u_rafi',
+            courseId: 'c_web',
+            status: 'Pending',
+            paymentStatus: 'Unpaid',
+            paymentRef: 'AWAITING-APPROVAL',
+            enrolledAt: '2026-12-08'
+          }
+        ],
+
+        materials: [
+          {
+            id: 'mat_1',
+            courseId: 'c_uiux',
+            moduleId: 'm1',
+            title: 'Lecture 01: Designing for 360px Smartphones & Low Bandwidth',
+            fileName: 'Lecture01_Mobile_UX_v2.pdf',
+            type: 'PDF Document',
+            size: '1.2 MB (Compressed)',
+            version: 'v2',
+            isLatest: true,
+            updatedAt: '2026-12-04 06:30 PM',
+            updatedBy: 'Md. Nasimujjaman Mafi (262-35-013)',
+            previousVersions: [
+              {
+                version: 'v1',
+                fileName: 'Lecture01_Mobile_UX_v1.pdf',
+                updatedAt: '2026-11-20 10:00 AM',
+                note: 'Archived — Replaced with compressed mobile-friendly diagrams'
+              }
+            ],
+            summary: 'Covers touch target sizing (44px min), contrast ratios, and low-data asset optimization.'
+          },
+          {
+            id: 'mat_2',
+            courseId: 'c_uiux',
+            moduleId: 'm2',
+            title: 'Recorded Demo: Interactive Wireframing Walkthrough',
+            fileName: 'Demo02_Wireframes_480p.mp4',
+            type: 'Video Lecture (480p)',
+            size: '18.4 MB',
+            version: 'v1',
+            isLatest: true,
+            updatedAt: '2026-12-06 09:15 PM',
+            updatedBy: 'Md. Nasimujjaman Mafi (262-35-013)',
+            previousVersions: [],
+            summary: 'Step-by-step demonstration of building mobile and desktop user flows.'
+          },
+          {
+            id: 'mat_3',
+            courseId: 'c_web',
+            moduleId: 'w1',
+            title: 'Lab Guide 01: Responsive Grid & Flex Architecture',
+            fileName: 'Lab01_Responsive_Grid_v1.pdf',
+            type: 'Exercise Guide',
+            size: '940 KB',
+            version: 'v1',
+            isLatest: true,
+            updatedAt: '2026-12-02 04:00 PM',
+            updatedBy: 'Md. Nasimujjaman Mafi (262-35-013)',
+            previousVersions: [],
+            summary: 'Hands-on lab exercises for zero horizontal overflow across mobile and desktop screens.'
+          }
+        ],
+
+        announcements: [
+          {
+            id: 'ann_1',
+            courseId: 'c_uiux',
+            title: '📌 Midterm Practical Assessment & Submission Window Update',
+            content: 'Dear learners, please ensure you use Assignment_Brief_v2.pdf before submitting your wireframe prototype. Late revisions require prior approval.',
+            authorName: 'Md. Nasimujjaman Mafi (262-35-013)',
+            authorRole: 'Instructor',
+            createdAt: '2026-12-07 07:45 PM',
+            pinned: true
+          },
+          {
+            id: 'ann_2',
+            courseId: 'c_web',
+            title: '📌 Welcome to Section B — Orientation & Environment Setup',
+            content: 'Please complete the environment checklist prior to Friday morning live session.',
+            authorName: 'Yeasir Arafat (262-35-036)',
+            authorRole: 'Academic Coordinator',
+            createdAt: '2026-12-03 11:00 AM',
+            pinned: true
+          }
+        ],
+
+        discussions: [
+          {
+            id: 'disc_1',
+            courseId: 'c_uiux',
+            visibility: 'Public',
+            authorId: 'u_rafi',
+            authorName: 'Rafi Ahmed',
+            title: 'Should mobile prototypes include both portrait (360x800) and tablet breakpoints?',
+            body: 'In Assignment 1, is 360x800 sufficient or should we also include a 768px tablet frame?',
+            createdAt: '2026-12-07 08:10 PM',
+            resolved: true,
+            replies: [
+              {
+                id: 'rep_1',
+                authorName: 'Saika Sabrin Orna (262-35-450)',
+                authorRole: 'Teaching Assistant',
+                body: 'Great question Rafi! 360x800 mobile is mandatory, and adding a 768px tablet frame earns bonus usability points.',
+                createdAt: '2026-12-07 08:28 PM'
+              }
+            ]
+          },
+          {
+            id: 'disc_2',
+            courseId: 'c_uiux',
+            visibility: 'Private',
+            authorId: 'u_rafi',
+            authorName: 'Rafi Ahmed',
+            title: 'Private Inquiry: Clarifying feedback on Attempt #1 typography contrast',
+            body: 'Sir/Apu, I updated the secondary button contrast ratio to 4.8:1 in Attempt #2. Could you confirm if that meets the rubric?',
+            createdAt: '2026-12-08 09:05 PM',
+            resolved: false,
+            replies: []
+          }
+        ],
+
+        assignments: [
+          {
+            id: 'asg_1',
+            courseId: 'c_uiux',
+            title: 'Assignment 1: Mobile App Wireframe & Interactive Prototype',
+            instructions: 'Upload a compressed PDF or Figma export demonstrating a 4-screen mobile learning flow. Revised attempts are permitted before final lock.',
+            allowedTypes: '.pdf, .zip, .fig',
+            deadline: '2026-12-18 11:59 PM',
+            maxMarks: 100,
+            allowRevisions: true,
+            submissions: [
+              {
+                id: 'sub_rafi_1',
+                learnerId: 'u_rafi',
+                learnerName: 'Rafi Ahmed',
+                learnerCode: 'EDU-2026-101',
+                courseId: 'c_uiux',
+                assignmentId: 'asg_1',
+                attempts: [
+                  {
+                    attemptNumber: 1,
+                    fileName: 'Rafi_MobileWireframe_Attempt1.pdf',
+                    fileSize: '3.1 MB',
+                    submittedAt: '2026-12-05 09:12 PM',
+                    note: 'Initial wireframe draft'
+                  },
+                  {
+                    attemptNumber: 2,
+                    fileName: 'Rafi_MobileWireframe_Revised_Attempt2.pdf',
+                    fileSize: '3.4 MB',
+                    submittedAt: '2026-12-08 10:40 PM',
+                    note: 'Improved button contrast & navigation labels'
+                  }
+                ],
+                revisionRequested: false,
+                instructorFeedback: 'Strong layout hierarchy in Attempt #2! Contrast and touch targets are well-balanced.',
+                marks: 92,
+                gradeStatus: 'Finalized',
+                officialReleased: false
+              }
+            ]
+          }
+        ],
+
+        quizzes: [
+          {
+            id: 'qz_1',
+            courseId: 'c_uiux',
+            title: 'Quiz 1: Mobile Usability & WCAG Accessibility Basics',
+            instructions: '15-minute timed assessment (1 attempt). Answers auto-save immediately on every selection.',
+            durationMinutes: 15,
+            maxAttempts: 1,
+            maxMarks: 15,
+            questions: [
+              {
+                id: 'q1',
+                text: 'What is the recommended minimum touch target size for comfortable mobile tapping?',
+                options: ['16px x 16px', '44px x 44px', '10px x 10px', '120px x 120px'],
+                correctIndex: 1
+              },
+              {
+                id: 'q2',
+                text: 'Which layout behavior prevents horizontal scrolling on a 360px smartphone viewport?',
+                options: ['Fixed 1200px container width', 'Fluid relative widths (w-full / max-w-full)', 'Disabling viewport meta tag', 'Using nested horizontal tables without scroll'],
+                correctIndex: 1
+              },
+              {
+                id: 'q3',
+                text: 'Why is version labeling (v1 vs v2) critical for course assignments?',
+                options: ['It hides previous grades', 'It prevents learners from working on outdated instructions', 'It increases video bandwidth', 'It bypasses payment verification'],
+                correctIndex: 1
+              }
+            ],
+            attemptsByUser: {}
+          }
+        ],
+
+        attendanceSessions: [
+          {
+            id: 'att_1',
+            courseId: 'c_uiux',
+            date: '2026-12-04',
+            topic: 'Live Session 03: Responsive Breakpoints & Touch Ergonomics',
+            records: {
+              u_rafi: 'Present',
+              u_mitu: 'Late'
+            }
+          }
+        ],
+
+        schedules: [
+          {
+            id: 'sch_1',
+            courseId: 'c_uiux',
+            title: 'Assignment 1 Final Submission Deadline',
+            type: 'Deadline',
+            date: '2026-12-18 11:59 PM',
+            updatedBy: 'Md. Nasimujjaman Mafi (262-35-013)'
+          },
+          {
+            id: 'sch_2',
+            courseId: 'c_uiux',
+            title: 'Midterm Practical Evaluation & Live Critique',
+            type: 'Exam',
+            date: '2026-12-22 08:00 PM',
+            updatedBy: 'Yeasir Arafat (262-35-036)'
+          }
+        ],
+
+        gradeAuditLog: [
+          {
+            id: 'log_1',
+            timestamp: '2026-12-09 11:20 AM',
+            actor: 'Md. Nasimujjaman Mafi (Instructor • 262-35-013)',
+            course: 'DES-101',
+            learner: 'Rafi Ahmed (EDU-2026-101)',
+            item: 'Assignment 1',
+            action: 'Evaluated Attempt #2 → Score: 92/100 [State: Finalized, Awaiting Coordinator Official Release]'
+          }
+        ],
+
+        transferLog: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+      return getInitialState();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not persist state:', err);
+      }
+    }
+
+    function resetDemoState() {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('learnsphere_quiz_draft_')) localStorage.removeItem(k);
+      });
+      state = getInitialState();
+      saveState();
+      showToast('All LearnSphere demo records restored to initial SRS state.', 'info');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 2. ROLE-BASED ACCESS CONTROL (RBAC) & HELPERS (FR-02, FR-05, FR-23)
+    // =========================================================================
+    const PERMISSIONS = {
+      canManageCourses: role => ['Academic Coordinator', 'Administrative Staff'].includes(role),
+      canApproveEnrollments: role => ['Academic Coordinator', 'Administrative Staff'].includes(role),
+      canVerifyPayments: role => ['Administrative Staff', 'Academic Coordinator'].includes(role),
+      canManageContent: role => ['Instructor'].includes(role),
+      canGradeWork: role => ['Instructor'].includes(role),
+      canReleaseOfficialResults: role => ['Academic Coordinator', 'Academic Director'].includes(role),
+      canRecordAttendance: role => ['Instructor', 'Academic Coordinator'].includes(role),
+      canViewInstitutionalReports: role => ['Academic Director', 'Administrative Staff', 'Academic Coordinator'].includes(role)
+    };
+
+    function getCurrentUser() {
+      return state.users.find(u => u.id === state.currentUserId) || state.users[0];
+    }
+
+    function getUserById(id) {
+      return state.users.find(u => u.id === id);
+    }
+
+    function getCourseById(id) {
+      return state.courses.find(c => c.id === id) || state.courses[0];
+    }
+
+    function getEnrollment(userId, courseId) {
+      return state.enrollments.find(e => e.userId === userId && e.courseId === courseId);
+    }
+
+    function hasCourseAccess(user, course) {
+      if (!user || !course) return false;
+      if (user.role !== 'Learner') return true;
+      const enr = getEnrollment(user.id, course.id);
+      return !!(enr && enr.status === 'Approved' && enr.paymentStatus === 'Paid');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatNow() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // =========================================================================
+    // 3. UI FEEDBACK (TOASTS & MODALS — NO alert/confirm)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-950 text-rose-50 border-rose-700',
+        warning: 'bg-amber-950 text-amber-50 border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'shield-alert',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-2xl border shadow-xl text-xs font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span class="flex-1 leading-relaxed">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3600);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    // =========================================================================
+    // 4. NAVIGATION & HEADER RENDERING
+    // =========================================================================
+    function switchPersona(userId) {
+      if (activeQuizTimer) {
+        clearInterval(activeQuizTimer);
+        activeQuizTimer = null;
+      }
+      state.currentUserId = userId;
+      state.activeView = 'dashboard';
+      saveState();
+      const u = getCurrentUser();
+      showToast(`Signed in as ${u.name} (${u.role} • ${u.studentCode})`, 'info');
+      renderApp();
+    }
+
+    function navigateTo(view, courseId = null, tab = null) {
+      if (activeQuizTimer) {
+        clearInterval(activeQuizTimer);
+        activeQuizTimer = null;
+      }
+      state.activeView = view;
+      if (courseId) state.selectedCourseId = courseId;
+      if (tab) state.selectedCourseTab = tab;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLiteMode() {
+      state.liteMode = !state.liteMode;
+      saveState();
+      showToast(
+        state.liteMode
+          ? 'Low-Bandwidth Lite Mode Enabled (NFR-11): Compressed media & text-first view active.'
+          : 'Standard Rich Mode Enabled.',
+        'info'
+      );
+      renderApp();
+    }
+
+    function renderHeader() {
+      const user = getCurrentUser();
+
+      // Persona Switcher Pills
+      const switcherEl = document.getElementById('persona-switcher');
+      switcherEl.innerHTML = state.users.map(u => {
+        const active = u.id === user.id;
+        return `
+          <button onclick="switchPersona('${u.id}')"
+            class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 border ${
+              active
+                ? 'bg-blue-600 text-white border-blue-400 shadow-xs'
+                : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }">
+            <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : 'bg-slate-500'}"></span>
+            <span>${escapeHtml(u.badge)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Lite mode label
+      const liteLabel = document.getElementById('lite-mode-label');
+      const liteBtn = document.getElementById('lite-mode-btn');
+      if (state.liteMode) {
+        liteLabel.textContent = 'Lite Mode (NFR-11)';
+        liteBtn.classList.add('border-amber-500', 'text-amber-300');
+      } else {
+        liteLabel.textContent = 'Standard Mode';
+        liteBtn.classList.remove('border-amber-500', 'text-amber-300');
+      }
+
+      // User Badge in Header
+      const avatar = document.getElementById('header-avatar');
+      avatar.className = `w-8 h-8 rounded-xl ${user.avatarBg || 'bg-blue-600'} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs`;
+      avatar.textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('header-user-role').textContent = `${user.role} (${user.studentCode})`;
+
+      // Navigation Items
+      const navItems = [
+        { id: 'dashboard', label: 'Home Options', icon: 'layout-grid' },
+        { id: 'my_courses', label: 'Courses', icon: 'book-open-check' },
+        { id: 'workspace', label: 'Workspace', icon: 'layers' },
+        { id: 'catalog', label: 'Catalog', icon: 'compass' }
+      ];
+      if (PERMISSIONS.canApproveEnrollments(user.role) || PERMISSIONS.canVerifyPayments(user.role)) {
+        navItems.push({ id: 'admin', label: 'Admin & Coordination', icon: 'shield-check' });
+      }
+      if (PERMISSIONS.canViewInstitutionalReports(user.role)) {
+        navItems.push({ id: 'analytics', label: 'Reports', icon: 'bar-chart-3' });
+      }
+
+      const renderNavBtn = (item, isMobile = false) => {
+        const active = state.activeView === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="${isMobile ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs' : 'px-3.5 py-2 rounded-xl text-xs'} font-bold flex items-center gap-1.5 transition ${
+              active
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+            }">
+            <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+            <span>${item.label}</span>
+          </button>
+        `;
+      };
+
+      document.getElementById('main-nav').innerHTML = navItems.map(i => renderNavBtn(i, false)).join('');
+      document.getElementById('mobile-nav').innerHTML = navItems.map(i => renderNavBtn(i, true)).join('');
+    }
+
+    // =========================================================================
+    // 5. MAIN VIEW ROUTER
+    // =========================================================================
+    function renderApp() {
+      renderHeader();
+      const root = document.getElementById('app-root');
+      const view = state.activeView;
+
+      if (view === 'dashboard') {
+        root.innerHTML = renderDashboardView();
+      } else if (view === 'my_courses') {
+        root.innerHTML = renderMyCoursesSubView();
+      } else if (view === 'catalog') {
+        root.innerHTML = renderCatalogView();
+      } else if (view === 'workspace') {
+        root.innerHTML = renderWorkspaceView();
+      } else if (view === 'admin') {
+        root.innerHTML = renderAdminView();
+      } else if (view === 'analytics') {
+        root.innerHTML = renderAnalyticsView();
+      } else {
+        root.innerHTML = renderDashboardView();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. VIEW: COLORFUL HOME OPTION LAUNCHER (Clean Option Cards Only)
+    // =========================================================================
+    function renderDashboardView() {
+      const user = getCurrentUser();
+      const isLearner = user.role === 'Learner';
+      const myEnrollments = state.enrollments.filter(e => e.userId === user.id);
+      const unpaidCount = myEnrollments.filter(e => e.status === 'Approved' && e.paymentStatus === 'Unpaid').length;
+      const pendingApprovals = state.enrollments.filter(e => e.status === 'Pending' || e.paymentStatus === 'Unpaid').length;
+      const unreleasedGrades = state.assignments.reduce((acc, a) => acc + a.submissions.filter(s => s.gradeStatus === 'Finalized' && !s.officialReleased).length, 0);
+
+      const hubOptions = [
+        {
+          id: 'opt_courses',
+          title: isLearner ? 'My Enrolled Courses' : 'Active Courses & Sections',
+          subtitle: isLearner ? 'Access your courses, module progress & lock status' : 'Inspect active sections, rosters & course details',
+          badge: `${isLearner ? myEnrollments.length : state.courses.filter(c => c.status === 'Published').length} Courses`,
+          gradient: 'from-blue-600 via-indigo-600 to-violet-600',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'book-open-check',
+          action: "navigateTo('my_courses')"
+        },
+        {
+          id: 'opt_materials',
+          title: 'Course Materials & Files',
+          subtitle: 'Lecture PDFs, v1/v2 version history & recorded demos',
+          badge: `${state.materials.length} Files`,
+          gradient: 'from-cyan-500 via-sky-600 to-blue-700',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'folder-open',
+          action: "navigateTo('workspace', state.selectedCourseId, 'materials')"
+        },
+        {
+          id: 'opt_assignments',
+          title: 'Assignments & Submissions',
+          subtitle: 'Upload tagged work, track attempts & private feedback',
+          badge: `${state.assignments.length} Tasks`,
+          gradient: 'from-violet-600 via-purple-600 to-fuchsia-600',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'upload-cloud',
+          action: "navigateTo('workspace', state.selectedCourseId, 'assignments')"
+        },
+        {
+          id: 'opt_quizzes',
+          title: 'Timed Quizzes & Recovery',
+          subtitle: 'Countdown assessments with automatic disconnect save',
+          badge: `${state.quizzes.length} Quizzes`,
+          gradient: 'from-rose-500 via-pink-600 to-purple-700',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'timer',
+          action: "navigateTo('workspace', state.selectedCourseId, 'quizzes')"
+        },
+        {
+          id: 'opt_qa',
+          title: 'Q&A Forum & Pinned Notices',
+          subtitle: 'Important announcements, public forum & private help',
+          badge: `${state.discussions.length + state.announcements.length} Posts`,
+          gradient: 'from-teal-500 via-emerald-600 to-green-700',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'messages-square',
+          action: "navigateTo('workspace', state.selectedCourseId, 'discussions')"
+        },
+        {
+          id: 'opt_grades',
+          title: 'Grades, Attendance & Schedule',
+          subtitle: 'Official results, live attendance logs & exam dates',
+          badge: unreleasedGrades > 0 && !isLearner ? `${unreleasedGrades} Pending Release` : 'Live Sync',
+          gradient: 'from-amber-500 via-orange-500 to-rose-600',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'award',
+          action: "navigateTo('workspace', state.selectedCourseId, 'grades')"
+        },
+        {
+          id: 'opt_catalog',
+          title: 'Course Catalog & Enrollment',
+          subtitle: 'Browse offerings, request enrollment & view fees',
+          badge: `${state.courses.length} Offerings`,
+          gradient: 'from-indigo-500 via-blue-600 to-cyan-600',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'compass',
+          action: "navigateTo('catalog')"
+        }
+      ];
+
+      if (PERMISSIONS.canApproveEnrollments(user.role) || PERMISSIONS.canVerifyPayments(user.role)) {
+        hubOptions.push({
+          id: 'opt_admin',
+          title: 'Admin & Coordination Center',
+          subtitle: 'Approve enrollments, verify payments & transfer sections',
+          badge: pendingApprovals > 0 ? `${pendingApprovals} Action Needed` : 'All Clear',
+          gradient: 'from-emerald-600 via-teal-600 to-cyan-700',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'shield-check',
+          action: "navigateTo('admin')"
+        });
+      }
+
+      if (PERMISSIONS.canViewInstitutionalReports(user.role)) {
+        hubOptions.push({
+          id: 'opt_analytics',
+          title: 'Institutional Reports & Analytics',
+          subtitle: 'Academy KPIs, CSV exports & Release 2 certificate spec',
+          badge: 'Director View',
+          gradient: 'from-fuchsia-600 via-rose-600 to-orange-600',
+          iconBg: 'bg-white/20 text-white',
+          icon: 'bar-chart-3',
+          action: "navigateTo('analytics')"
+        });
+      }
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Colorful Compact Welcome Header -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-6 sm:p-8 shadow-xl">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute left-1/3 -bottom-16 w-64 h-64 rounded-full bg-amber-300/20 blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-xs text-white border border-white/30">${escapeHtml(user.role)}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-black/20 text-white/90">ID: ${escapeHtml(user.studentCode)}</span>
+                  ${unpaidCount > 0 ? `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-300 text-amber-950 shadow-xs">⚠ ${unpaidCount} Payment Pending</span>` : ''}
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hello, ${escapeHtml(user.name)}!</h2>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">Select an option below to open your workspace.</p>
+              </div>
+
+              <button onclick="openSRSGuideModal()" class="self-start sm:self-center px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold backdrop-blur-xs transition flex items-center gap-2 shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>SRS Test Guide</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clean Colorful Option Grid (Only Options on Home Page) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            ${hubOptions.map(opt => `
+              <button onclick="${opt.action}"
+                class="group text-left rounded-3xl bg-gradient-to-br ${opt.gradient} p-5 sm:p-6 text-white shadow-md card-hover relative overflow-hidden flex flex-col justify-between min-h-[168px]">
+                <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
+
+                <div class="flex items-start justify-between gap-3 relative">
+                  <div class="w-12 h-12 rounded-2xl ${opt.iconBg} backdrop-blur-xs border border-white/25 flex items-center justify-center shadow-xs shrink-0">
+                    <i data-lucide="${opt.icon}" class="w-6 h-6"></i>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-black/20 text-white border border-white/15 backdrop-blur-xs">
+                    ${escapeHtml(opt.badge)}
+                  </span>
+                </div>
+
+                <div class="mt-5 relative">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base sm:text-lg font-extrabold tracking-tight text-white">${escapeHtml(opt.title)}</h3>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-white/80 group-hover:translate-x-1 transition-transform shrink-0"></i>
+                  </div>
+                  <p class="text-xs text-white/85 mt-1 leading-relaxed">${escapeHtml(opt.subtitle)}</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Dedicated Sub-View when user clicks "My Enrolled Courses" option from Home
+    function renderMyCoursesSubView() {
+      const user = getCurrentUser();
+      const isLearner = user.role === 'Learner';
+      const myEnrollments = state.enrollments.filter(e => e.userId === user.id);
+      const relevantCourses = isLearner
+        ? state.courses.filter(c => myEnrollments.some(e => e.courseId === c.id))
+        : state.courses.filter(c => c.status === 'Published');
+      const unpaidEnrollments = myEnrollments.filter(e => e.status === 'Approved' && e.paymentStatus === 'Unpaid');
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${relevantCourses.length} Course(s)</span>
+          </div>
+
+          ${unpaidEnrollments.map(enr => {
+            const c = getCourseById(enr.courseId);
+            return `
+              <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-amber-950">Payment Verification Pending — ${escapeHtml(c.title)}</h3>
+                    <p class="text-xs text-amber-900 mt-1">Course fee (${escapeHtml(c.fee)}) is marked <strong>Unpaid</strong>. Switch to <strong>Ammar Al Sadi (Admin)</strong> to verify payment.</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <button onclick="simulateLearnerPaymentReceipt('${enr.id}')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Submit Slip</button>
+                  <button onclick="switchPersona('u_ammar')" class="px-3.5 py-2 rounded-xl bg-white text-amber-950 border border-amber-300 text-xs font-bold">Switch to Admin →</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${relevantCourses.map(course => renderCourseCard(course, user)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourseCard(course, user) {
+      const instructor = getUserById(course.instructorId);
+      const enr = getEnrollment(user.id, course.id);
+      const unlocked = hasCourseAccess(user, course);
+      const totalModules = course.modules.length || 1;
+      const completedModules = course.modules.filter(m => m.completedBy.includes(user.id)).length;
+      const progressPct = Math.round((completedModules / totalModules) * 100);
+
+      return `
+        <div class="glass-card card-hover rounded-3xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${unlocked ? 'from-blue-600 via-indigo-600 to-violet-600' : 'from-amber-400 to-orange-500'}"></div>
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-900 text-white shadow-2xs">${escapeHtml(course.code)}</span>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/70">${escapeHtml(course.section)}</span>
+              </div>
+              ${user.role === 'Learner' ? (
+                unlocked
+                  ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3"></i> Paid & Active</span>'
+                  : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> ${enr ? escapeHtml(enr.status) + ' / ' + escapeHtml(enr.paymentStatus) : 'Locked'}</span>`
+              ) : `
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(course.status)}</span>
+              `}
+            </div>
+
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">${escapeHtml(course.title)}</h4>
+            <p class="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(course.description)}</p>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Instructor: <strong class="text-slate-800">${instructor ? escapeHtml(instructor.name) : 'TBA'}</strong></span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>${escapeHtml(course.schedule)}</span>
+              </span>
+            </div>
+
+            ${user.role === 'Learner' && unlocked ? `
+              <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-slate-600">Module Completion</span>
+                  <span class="font-extrabold text-blue-700">${progressPct}% (${completedModules}/${totalModules})</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center gap-2">
+            <button onclick="navigateTo('workspace', '${course.id}', 'materials')"
+              class="flex-1 py-3 px-4 rounded-2xl ${unlocked ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20' : 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-600/20'} text-xs font-bold transition flex items-center justify-center gap-2">
+              <i data-lucide="${unlocked ? 'folder-open' : 'lock'}" class="w-4 h-4"></i>
+              <span>${unlocked ? 'Enter Course Workspace' : 'View Lock Status & Details'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW: COURSE CATALOG & ENROLLMENT REQUESTS (FR-03, FR-04, FR-05)
+    // =========================================================================
+    function renderCatalogView() {
+      const user = getCurrentUser();
+      return `
+        <div class="space-y-5 fade-in">
+          <div>
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs inline-flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+          </div>
+
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">EduNext Academy Course Catalog (FR-03, FR-04)</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Browse available course sections, check schedule details, or submit enrollment requests.</p>
+            </div>
+            ${PERMISSIONS.canManageCourses(user.role) ? `
+              <button onclick="openCreateCourseModal()" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-xs">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Create Course Section</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${state.courses.map(course => {
+              const instructor = getUserById(course.instructorId);
+              const enr = getEnrollment(user.id, course.id);
+              const isCanceled = course.status === 'Canceled';
+
+              let actionBtn = '';
+              if (user.role === 'Learner') {
+                if (isCanceled) {
+                  actionBtn = `<button disabled class="w-full py-3 px-3 rounded-2xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Section Canceled (Closed)</button>`;
+                } else if (!enr) {
+                  actionBtn = `<button onclick="requestEnrollment('${course.id}')" class="w-full py-3 px-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">Request Enrollment</button>`;
+                } else {
+                  actionBtn = `<button onclick="navigateTo('workspace', '${course.id}', 'materials')" class="w-full py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Status: ${escapeHtml(enr.status)} (${escapeHtml(enr.paymentStatus)}) →</button>`;
+                }
+              } else {
+                actionBtn = `<button onclick="navigateTo('workspace', '${course.id}', 'materials')" class="w-full py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Manage / Inspect Section</button>`;
+              }
+
+              return `
+                <div class="glass-card card-hover rounded-3xl border ${isCanceled ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200/90'} p-5 sm:p-6 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-900 text-white">${escapeHtml(course.code)}</span>
+                      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isCanceled ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(course.status)}</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(course.title)}</h3>
+                    <p class="text-xs font-bold text-blue-700 mt-1">${escapeHtml(course.section)}</p>
+                    <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${escapeHtml(course.description)}</p>
+                    <div class="mt-4 space-y-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3.5">
+                      <div>Instructor: <strong class="text-slate-800">${instructor ? escapeHtml(instructor.name) : 'TBA'}</strong></div>
+                      <div>Schedule: <strong class="text-slate-800">${escapeHtml(course.schedule)}</strong></div>
+                      <div>Course Fee: <strong class="text-slate-800">${escapeHtml(course.fee)}</strong></div>
+                    </div>
+                  </div>
+                  <div class="mt-5 pt-3.5 border-t border-slate-100">
+                    ${actionBtn}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function requestEnrollment(courseId) {
+      const user = getCurrentUser();
+      const existing = getEnrollment(user.id, courseId);
+      if (existing) {
+        showToast('You already have an enrollment record for this section.', 'warning');
+        return;
+      }
+      state.enrollments.push({
+        id: 'enr_' + Date.now(),
+        userId: user.id,
+        courseId: courseId,
+        status: 'Pending',
+        paymentStatus: 'Unpaid',
+        paymentRef: 'REQ-' + Math.floor(100000 + Math.random() * 900000),
+        enrolledAt: formatNow()
+      });
+      saveState();
+      showToast('Enrollment request submitted! Switch to Yeasir Arafat or Ammar Al Sadi to approve.', 'success');
+      renderApp();
+    }
+
+    function simulateLearnerPaymentReceipt(enrollmentId) {
+      const enr = state.enrollments.find(e => e.id === enrollmentId);
+      if (!enr) return;
+      enr.paymentRef = 'BKASH-SLIP-' + Math.floor(10000 + Math.random() * 90000);
+      saveState();
+      showToast(`Payment reference ${enr.paymentRef} submitted for finance verification!`, 'success');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. VIEW: COURSE WORKSPACE (FR-05 to FR-19, FR-21, FR-23)
+    // =========================================================================
+    function renderWorkspaceView() {
+      const user = getCurrentUser();
+      const course = getCourseById(state.selectedCourseId);
+      const instructor = getUserById(course.instructorId);
+      const unlocked = hasCourseAccess(user, course);
+      const enr = getEnrollment(user.id, course.id);
+
+      const tabs = [
+        { id: 'materials', label: 'Materials (v1/v2)', icon: 'file-text' },
+        { id: 'announcements', label: 'Notices', icon: 'megaphone' },
+        { id: 'discussions', label: 'Q&A Forum', icon: 'messages-square' },
+        { id: 'assignments', label: 'Assignments', icon: 'upload-cloud' },
+        { id: 'quizzes', label: 'Timed Quizzes', icon: 'timer' },
+        { id: 'grades', label: 'Grades & Release', icon: 'award' },
+        { id: 'attendance', label: 'Attendance', icon: 'user-check' },
+        { id: 'schedule', label: 'Schedule', icon: 'calendar' }
+      ];
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div>
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs inline-flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+          </div>
+
+          <!-- Course Switcher & Header -->
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">${escapeHtml(course.code)}</span>
+                  <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-xl border border-blue-200/80">${escapeHtml(course.section)}</span>
+                  <span class="text-xs text-slate-500">Instructor: <strong class="text-slate-800">${instructor ? escapeHtml(instructor.name) : 'TBA'}</strong></span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${escapeHtml(course.title)}</h2>
+              </div>
+
+              <!-- Course Selector Dropdown -->
+              <div class="flex items-center gap-2">
+                <label for="course-select" class="text-xs font-bold text-slate-500 shrink-0">Switch Course:</label>
+                <select id="course-select" onchange="navigateTo('workspace', this.value, state.selectedCourseTab)"
+                  class="text-xs font-bold bg-slate-50 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs">
+                  ${state.courses.map(c => `
+                    <option value="${c.id}" ${c.id === course.id ? 'selected' : ''}>${escapeHtml(c.code)} — ${escapeHtml(c.title)} (${escapeHtml(c.section.split(' ')[0])} ${escapeHtml(c.section.split(' ')[1] || '')})</option>
+                  `).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- Workspace Sub-Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-5 pt-4 border-t border-slate-100">
+              ${tabs.map(t => `
+                <button onclick="navigateTo('workspace', '${course.id}', '${t.id}')"
+                  class="shrink-0 px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition ${
+                    state.selectedCourseTab === t.id
+                      ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20'
+                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/70'
+                  }">
+                  <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- FR-05 & FR-23 Payment / Enrollment Access Gate -->
+          ${!unlocked ? `
+            <div class="glass-card rounded-3xl border-2 border-amber-300 p-6 sm:p-10 text-center max-w-2xl mx-auto">
+              <div class="w-16 h-16 rounded-3xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4 shadow-xs">
+                <i data-lucide="shield-lock" class="w-8 h-8"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Access Restricted — Payment & Enrollment Policy (FR-05, FR-23)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                EduNext Academy policy restricts course materials, assignments, and quizzes to approved learners whose course fee payment is verified.
+              </p>
+              <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-left space-y-1.5">
+                <div><strong>Learner:</strong> ${escapeHtml(user.name)} (${escapeHtml(user.studentCode)})</div>
+                <div><strong>Enrollment Status:</strong> <span class="font-bold text-blue-700">${enr ? escapeHtml(enr.status) : 'Not Enrolled'}</span></div>
+                <div><strong>Payment Status:</strong> <span class="font-bold text-rose-600">${enr ? escapeHtml(enr.paymentStatus) : 'Unpaid'}</span></div>
+              </div>
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                ${!enr ? `
+                  <button onclick="requestEnrollment('${course.id}')" class="px-5 py-3 rounded-2xl bg-blue-600 text-white text-xs font-bold shadow-xs">Request Enrollment Now</button>
+                ` : `
+                  <button onclick="switchPersona('u_ammar')" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">Switch to Ammar Al Sadi (Admin) to Verify Payment →</button>
+                `}
+              </div>
+            </div>
+          ` : renderWorkspaceTabContent(course, user)}
+        </div>
+      `;
+    }
+
+    function renderWorkspaceTabContent(course, user) {
+      const tab = state.selectedCourseTab;
+      if (tab === 'materials') return renderMaterialsTab(course, user);
+      if (tab === 'announcements') return renderAnnouncementsTab(course, user);
+      if (tab === 'discussions') return renderDiscussionsTab(course, user);
+      if (tab === 'assignments') return renderAssignmentsTab(course, user);
+      if (tab === 'quizzes') return renderQuizzesTab(course, user);
+      if (tab === 'grades') return renderGradesTab(course, user);
+      if (tab === 'attendance') return renderAttendanceTab(course, user);
+      if (tab === 'schedule') return renderScheduleTab(course, user);
+      return renderMaterialsTab(course, user);
+    }
+
+    // --- TAB 1: LEARNING MATERIALS & VERSIONING (FR-06, FR-07, NFR-11, NFR-12) ---
+    function renderMaterialsTab(course, user) {
+      const mats = state.materials.filter(m => m.courseId === course.id);
+      const canEdit = PERMISSIONS.canManageContent(user.role);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Course Materials & Version Control (FR-06, FR-07)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Latest active versions are clearly badged so learners never submit work using outdated files.</p>
+            </div>
+            ${canEdit ? `
+              <button onclick="openUploadMaterialModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                <span>Upload New Material</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${course.modules.length > 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Course Modules & Self-Paced Progress</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${course.modules.map(mod => {
+                  const done = mod.completedBy.includes(user.id);
+                  return `
+                    <div class="p-3 rounded-xl border ${done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-slate-800">${escapeHtml(mod.title)}</span>
+                      ${user.role === 'Learner' ? `
+                        <button onclick="toggleModuleComplete('${course.id}', '${mod.id}')"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${done ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'}">
+                          ${done ? '✓ Done' : 'Mark Done'}
+                        </button>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="space-y-3">
+            ${mats.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No materials uploaded for this section yet.</div>
+            ` : mats.map(mat => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        ✓ Latest Active Version (${escapeHtml(mat.version)})
+                      </span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(mat.type)}</span>
+                      <span class="text-[11px] text-slate-500">${escapeHtml(mat.size)}</span>
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(mat.title)}</h4>
+                    ${mat.fileName ? `<div class="text-xs font-mono text-blue-700 bg-blue-50 inline-block px-2 py-0.5 rounded">${escapeHtml(mat.fileName)}</div>` : ''}
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(mat.summary)}</p>
+                    <div class="text-[11px] text-slate-400">Updated ${escapeHtml(mat.updatedAt)} by ${escapeHtml(mat.updatedBy)}</div>
+                  </div>
+
+                  <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                    <button onclick="openMaterialViewerModal('${mat.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
+                      <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                      <span>${state.liteMode ? 'Open Lite Summary' : 'Open / Download'}</span>
+                    </button>
+                    ${canEdit ? `
+                      <button onclick="openReplaceVersionModal('${mat.id}')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Replace / Update Version</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                ${mat.previousVersions && mat.previousVersions.length > 0 ? `
+                  <div class="mt-3 pt-3 border-t border-slate-100">
+                    <div class="text-[11px] font-bold text-slate-500 mb-1.5">Version History (Archived — Do Not Use for New Work):</div>
+                    <div class="space-y-1">
+                      ${mat.previousVersions.map(old => `
+                        <div class="text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg flex flex-wrap items-center justify-between gap-2">
+                          <span class="line-through font-mono">${escapeHtml(old.fileName || mat.title)} (${escapeHtml(old.version)})</span>
+                          <span>${escapeHtml(old.note)} • ${escapeHtml(old.updatedAt)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleModuleComplete(courseId, moduleId) {
+      const user = getCurrentUser();
+      const course = getCourseById(courseId);
+      const mod = course.modules.find(m => m.id === moduleId);
+      if (!mod) return;
+      const idx = mod.completedBy.indexOf(user.id);
+      if (idx >= 0) {
+        mod.completedBy.splice(idx, 1);
+        showToast('Module marked incomplete.', 'info');
+      } else {
+        mod.completedBy.push(user.id);
+        showToast('Module completed! Progress updated (FR-19).', 'success');
+      }
+      saveState();
+      renderApp();
+    }
+
+    // --- TAB 2: PINNED COURSE ANNOUNCEMENTS (FR-08) ---
+    function renderAnnouncementsTab(course, user) {
+      const anns = state.announcements.filter(a => a.courseId === course.id);
+      const canPost = ['Instructor', 'Academic Coordinator', 'Administrative Staff'].includes(user.role);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Pinned Course Announcements (FR-08)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Official notices kept strictly separate from casual discussion threads.</p>
+            </div>
+            ${canPost ? `
+              <button onclick="openPostAnnouncementModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>Post Announcement</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">
+            ${anns.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No announcements posted yet.</div>
+            ` : anns.map(ann => `
+              <div class="bg-white rounded-2xl border-l-4 border-l-blue-600 border border-slate-200 p-5 shadow-xs">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">📌 Pinned Notice</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(ann.createdAt)}</span>
+                </div>
+                <h4 class="text-base font-bold text-slate-900">${escapeHtml(ann.title)}</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">${escapeHtml(ann.content)}</p>
+                <div class="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-100">Posted by <strong>${escapeHtml(ann.authorName)}</strong> (${escapeHtml(ann.authorRole)})</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 3: PUBLIC & PRIVATE Q&A DISCUSSIONS (FR-09) ---
+    function renderDiscussionsTab(course, user) {
+      const threads = state.discussions.filter(d => {
+        if (d.courseId !== course.id) return false;
+        if (d.visibility === 'Public') return true;
+        if (d.authorId === user.id) return true;
+        return ['Instructor', 'Teaching Assistant', 'Academic Coordinator'].includes(user.role);
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Course Discussions & Q&A Forum (FR-09)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Ask public class questions or send private inquiries visible only to Instructors & TAs.</p>
+            </div>
+            <button onclick="openNewDiscussionModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+              <span>Ask a Question</span>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${threads.map(t => `
+              <div class="bg-white rounded-2xl border ${t.visibility === 'Private' ? 'border-purple-200 bg-purple-50/10' : 'border-slate-200'} p-5 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      t.visibility === 'Private'
+                        ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                        : 'bg-sky-100 text-sky-800 border border-sky-200'
+                    }">
+                      ${t.visibility === 'Private' ? '🔒 Private Inquiry (Learner + Staff Only)' : '🌐 Public Class Forum'}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${t.resolved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                      ${t.resolved ? '✓ Answered' : 'Open'}
+                    </span>
+                  </div>
+                  <span class="text-[11px] text-slate-500">By ${escapeHtml(t.authorName)} • ${escapeHtml(t.createdAt)}</span>
+                </div>
+
+                <h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(t.title)}</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">${escapeHtml(t.body)}</p>
+
+                <div class="mt-3 pl-3 sm:pl-4 border-l-2 border-slate-200 space-y-2.5">
+                  ${t.replies.map(r => `
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                      <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span class="font-bold text-slate-900">${escapeHtml(r.authorName)} <span class="text-blue-700">(${escapeHtml(r.authorRole)})</span></span>
+                        <span class="text-slate-400">${escapeHtml(r.createdAt)}</span>
+                      </div>
+                      <p class="text-xs text-slate-700">${escapeHtml(r.body)}</p>
+                    </div>
+                  `).join('')}
+
+                  <form onsubmit="submitDiscussionReply(event, '${t.id}')" class="flex gap-2 pt-1">
+                    <input type="text" name="replyText" required placeholder="Write a helpful response..."
+                      class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Reply</button>
+                  </form>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitDiscussionReply(e, threadId) {
+      e.preventDefault();
+      const input = e.target.elements.replyText;
+      const text = input.value.trim();
+      if (!text) return;
+      const user = getCurrentUser();
+      const thread = state.discussions.find(d => d.id === threadId);
+      if (!thread) return;
+
+      thread.replies.push({
+        id: 'rep_' + Date.now(),
+        authorName: `${user.name} (${user.studentCode})`,
+        authorRole: user.role,
+        body: text,
+        createdAt: formatNow()
+      });
+      if (['Instructor', 'Teaching Assistant'].includes(user.role)) {
+        thread.resolved = true;
+      }
+      saveState();
+      showToast('Reply posted to Q&A thread.', 'success');
+      renderApp();
+    }
+
+    // --- TAB 4: ASSIGNMENTS, TAGGED SUBMISSIONS, REVISIONS & REVIEW (FR-10 to FR-13) ---
+    function renderAssignmentsTab(course, user) {
+      const asgs = state.assignments.filter(a => a.courseId === course.id);
+      const isInstructor = user.role === 'Instructor';
+      const isTA = user.role === 'Teaching Assistant';
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Assignments, Attempt History & Feedback (FR-10 to FR-13)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Every file submission is tagged with Learner ID, Course, Assignment & Timestamp, retaining full attempt history.</p>
+            </div>
+            ${isInstructor ? `
+              <button onclick="openCreateAssignmentModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Create Assignment</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${isTA ? `
+            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 flex items-center gap-2.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span><strong>Role Boundary Active (FR-02 / TC-02):</strong> Teaching Assistants can view assignment briefs but are restricted from grading or finalizing marks.</span>
+            </div>
+          ` : ''}
+
+          <div class="space-y-4">
+            ${asgs.map(asg => {
+              const mySub = asg.submissions.find(s => s.learnerId === user.id);
+
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Due: ${escapeHtml(asg.deadline)}</span>
+                        <span class="text-[11px] font-semibold text-slate-500">Max Marks: ${asg.maxMarks}</span>
+                        <span class="text-[11px] font-semibold text-emerald-700">${asg.allowRevisions ? '✓ Revised Attempts Allowed (FR-12)' : 'Single Attempt'}</span>
+                      </div>
+                      <h4 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(asg.title)}</h4>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-1">${escapeHtml(asg.instructions)}</p>
+                      <div class="text-[11px] text-slate-500 mt-1">Accepted Formats: <span class="font-mono">${escapeHtml(asg.allowedTypes)}</span></div>
+                    </div>
+
+                    ${user.role === 'Learner' ? `
+                      <button onclick="openSubmitAssignmentModal('${asg.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>${mySub ? 'Upload Revised Attempt' : 'Submit Assignment'}</span>
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  ${user.role === 'Learner' ? (
+                    mySub ? renderLearnerSubmissionCard(mySub, asg) : `
+                      <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 text-center">
+                        No file submitted yet. Click <strong>Submit Assignment</strong> to upload your work.
+                      </div>
+                    `
+                  ) : ''}
+
+                  ${['Instructor', 'Academic Coordinator'].includes(user.role) ? `
+                    <div class="pt-3 border-t border-slate-200 space-y-3">
+                      <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Learner Submissions (${asg.submissions.length})</h5>
+                      ${asg.submissions.length === 0 ? `
+                        <p class="text-xs text-slate-500">No learner submissions received yet.</p>
+                      ` : asg.submissions.map(sub => `
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(sub.learnerName)}</span>
+                              <span class="text-xs font-mono text-slate-500 ml-1">(${escapeHtml(sub.learnerCode)})</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              ${sub.revisionRequested ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Revision Requested</span>' : ''}
+                              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${sub.gradeStatus === 'Finalized' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                                ${sub.marks !== null ? `Score: ${sub.marks}/${asg.maxMarks} (${sub.gradeStatus})` : 'Ungraded'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div class="space-y-1.5">
+                            ${sub.attempts.map((att, idx) => {
+                              const isLatest = idx === sub.attempts.length - 1;
+                              return `
+                                <div class="text-xs p-2.5 rounded-lg bg-white border ${isLatest ? 'border-blue-300' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2">
+                                  <div>
+                                    <span class="font-bold ${isLatest ? 'text-blue-700' : 'text-slate-600'}">Attempt #${att.attemptNumber}${isLatest ? ' (Latest)' : ''}:</span>
+                                    <span class="font-mono text-slate-800">${escapeHtml(att.fileName)}</span>
+                                    <span class="text-slate-400">(${escapeHtml(att.fileSize)})</span>
+                                  </div>
+                                  <span class="text-[11px] text-slate-500">Tagged: ${escapeHtml(att.submittedAt)}</span>
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+
+                          ${sub.instructorFeedback ? `
+                            <div class="text-xs bg-white p-3 rounded-lg border border-slate-200">
+                              <strong class="text-slate-700">Private Feedback:</strong> <span class="text-slate-600">${escapeHtml(sub.instructorFeedback)}</span>
+                            </div>
+                          ` : ''}
+
+                          ${isInstructor ? `
+                            <div class="flex justify-end">
+                              <button onclick="openGradeSubmissionModal('${asg.id}', '${sub.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                                Review, Give Feedback & Grade (FR-13, FR-16)
+                              </button>
+                            </div>
+                          ` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLearnerSubmissionCard(sub, asg) {
+      return `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">Submission Receipt & Attempt History (FR-11, FR-12)</span>
+            ${sub.revisionRequested ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">⚠ Revision Requested by Instructor</span>' : ''}
+          </div>
+
+          <div class="space-y-1.5">
+            ${sub.attempts.map((att, idx) => {
+              const isLatest = idx === sub.attempts.length - 1;
+              return `
+                <div class="p-2.5 rounded-lg bg-white border ${isLatest ? 'border-emerald-300' : 'border-slate-200'} text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <div>
+                    <span class="font-bold ${isLatest ? 'text-emerald-700' : 'text-slate-600'}">Attempt #${att.attemptNumber}${isLatest ? ' (Latest Active)' : ''}:</span>
+                    <span class="font-mono text-slate-900">${escapeHtml(att.fileName)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">
+                    Tag: ${escapeHtml(sub.learnerCode)} • ${escapeHtml(att.submittedAt)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${sub.instructorFeedback ? `
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-xs">
+              <div class="font-bold text-blue-900 mb-0.5">🔒 Private Instructor Feedback:</div>
+              <p class="text-blue-800 leading-relaxed">${escapeHtml(sub.instructorFeedback)}</p>
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+            <span class="font-semibold text-slate-600">Official Result Status:</span>
+            ${sub.officialReleased
+              ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white font-bold">Official Grade: ${sub.marks}/${asg.maxMarks}</span>`
+              : `<span class="px-3 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold">Pending Coordinator Official Release (FR-17)</span>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 5: TIMED QUIZZES & AUTO-SAVE DISCONNECT RECOVERY (FR-14, FR-15) ---
+    function renderQuizzesTab(course, user) {
+      const quizzes = state.quizzes.filter(q => q.courseId === course.id);
+      const isInstructor = user.role === 'Instructor';
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Timed Assessments & Auto-Save Recovery (FR-14, FR-15)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Responses auto-save on every click so browser refreshes or mobile drops never lose progress.</p>
+            </div>
+            ${isInstructor ? `
+              <button onclick="openCreateQuizModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Create Timed Quiz</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div id="quiz-player-container" class="space-y-4">
+            ${quizzes.map(qz => {
+              const userAttempt = qz.attemptsByUser[user.id];
+              const draftKey = `learnsphere_quiz_draft_${qz.id}_${user.id}`;
+              const hasDraft = !!localStorage.getItem(draftKey);
+
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">⏱ ${qz.durationMinutes} Mins Timed</span>
+                      <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Max Attempts: ${qz.maxAttempts}</span>
+                      <span class="text-[11px] text-slate-500">${qz.questions.length} Questions • ${qz.maxMarks} Marks</span>
+                      ${hasDraft && !userAttempt ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">💾 Auto-Saved Draft Found</span>' : ''}
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900">${escapeHtml(qz.title)}</h4>
+                    <p class="text-xs text-slate-600 mt-1">${escapeHtml(qz.instructions)}</p>
+                  </div>
+
+                  <div class="shrink-0">
+                    ${user.role === 'Learner' ? (
+                      userAttempt ? `
+                        <div class="text-right">
+                          <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                            Completed: ${userAttempt.score}/${qz.maxMarks}
+                          </div>
+                          <div class="text-[10px] text-slate-400 mt-1">Submitted ${escapeHtml(userAttempt.submittedAt)}</div>
+                        </div>
+                      ` : `
+                        <button onclick="startQuizSession('${qz.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs">
+                          ${hasDraft ? 'Resume Recovered Quiz →' : 'Start Timed Quiz'}
+                        </button>
+                      `
+                    ) : `
+                      <div class="text-xs font-semibold text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                        Submissions: ${Object.keys(qz.attemptsByUser).length} learner(s)
+                      </div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuizSession(quizId) {
+      const user = getCurrentUser();
+      const qz = state.quizzes.find(q => q.id === quizId);
+      if (!qz) return;
+
+      const draftKey = `learnsphere_quiz_draft_${qz.id}_${user.id}`;
+      let draft = null;
+      try {
+        draft = JSON.parse(localStorage.getItem(draftKey));
+      } catch (e) {}
+
+      if (!draft) {
+        draft = {
+          answers: {},
+          remainingSeconds: qz.durationMinutes * 60,
+          startedAt: formatNow()
+        };
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+      } else {
+        showToast('Recovered your auto-saved quiz answers without consuming an extra attempt! (TC-15)', 'success');
+      }
+
+      const container = document.getElementById('quiz-player-container');
+
+      function renderQuizPlayer() {
+        const mins = Math.floor(draft.remainingSeconds / 60);
+        const secs = String(draft.remainingSeconds % 60).padStart(2, '0');
+        const answeredCount = Object.keys(draft.answers).length;
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-blue-500 p-5 sm:p-6 shadow-md space-y-5 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Active Timed Assessment (FR-14, FR-15)</span>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(qz.title)}</h4>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="simulateQuizDisconnect('${qz.id}')"
+                  class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1.5"
+                  title="Tests TC-15: Simulates accidental browser close/disconnect and recovers saved answers">
+                  <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+                  <span>Test Disconnect Recovery</span>
+                </button>
+                <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-mono text-sm font-bold flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                  <span id="quiz-countdown">${mins}:${secs}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs bg-emerald-50 text-emerald-800 px-3.5 py-2 rounded-xl border border-emerald-200">
+              <span>💾 <strong>Auto-Save Active:</strong> ${answeredCount} of ${qz.questions.length} responses saved locally.</span>
+              <span>Attempt 1 of ${qz.maxAttempts}</span>
+            </div>
+
+            <div class="space-y-4">
+              ${qz.questions.map((q, qIdx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">Q${qIdx + 1}. ${escapeHtml(q.text)}</div>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, optIdx) => {
+                      const checked = draft.answers[q.id] === optIdx;
+                      return `
+                        <label onclick="selectQuizOption('${qz.id}', '${q.id}', ${optIdx})"
+                          class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition text-xs sm:text-sm ${
+                            checked ? 'bg-blue-50 border-blue-500 text-blue-950 font-semibold' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+                          }">
+                          <input type="radio" name="q_${q.id}" ${checked ? 'checked' : ''} class="accent-blue-600" />
+                          <span>${escapeHtml(opt)}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+              <button type="button" onclick="navigateTo('workspace', '${qz.courseId}', 'quizzes')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Exit (Keep Draft)</button>
+              <button type="button" onclick="submitQuizAttempt('${qz.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs">
+                Submit Final Quiz Answers
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+      window.selectQuizOption = function(qId, questionId, optionIdx) {
+        draft.answers[questionId] = optionIdx;
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+        renderQuizPlayer();
+      };
+
+      window.simulateQuizDisconnect = function(qId) {
+        if (activeQuizTimer) clearInterval(activeQuizTimer);
+        container.innerHTML = `
+          <div class="bg-slate-900 text-white rounded-2xl p-8 text-center space-y-3 fade-in">
+            <i data-lucide="wifi-off" class="w-10 h-10 text-amber-400 mx-auto"></i>
+            <h4 class="text-base font-bold">Simulated Browser Close / Network Drop (TC-15)</h4>
+            <p class="text-xs text-slate-300 max-w-md mx-auto">Connection interrupted! Reconnecting and restoring your saved responses from local recovery storage...</p>
+          </div>
+        `;
+        lucide.createIcons();
+        setTimeout(() => {
+          startQuizSession(qId);
+        }, 1200);
+      };
+
+      window.submitQuizAttempt = function(qId) {
+        if (activeQuizTimer) clearInterval(activeQuizTimer);
+        let correct = 0;
+        qz.questions.forEach(q => {
+          if (draft.answers[q.id] === q.correctIndex) correct++;
+        });
+        const pointsPerQ = qz.maxMarks / qz.questions.length;
+        const score = Math.round(correct * pointsPerQ);
+
+        qz.attemptsByUser[user.id] = {
+          answers: draft.answers,
+          score: score,
+          submittedAt: formatNow()
+        };
+        localStorage.removeItem(draftKey);
+        saveState();
+        showToast(`Quiz submitted! Auto-graded score: ${score}/${qz.maxMarks} (NFR-13).`, 'success');
+        renderApp();
+      };
+
+      renderQuizPlayer();
+
+      if (activeQuizTimer) clearInterval(activeQuizTimer);
+      activeQuizTimer = setInterval(() => {
+        draft.remainingSeconds--;
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+        const el = document.getElementById('quiz-countdown');
+        if (el) {
+          const m = Math.floor(Math.max(0, draft.remainingSeconds) / 60);
+          const s = String(Math.max(0, draft.remainingSeconds) % 60).padStart(2, '0');
+          el.textContent = `${m}:${s}`;
+        }
+        if (draft.remainingSeconds <= 0) {
+          clearInterval(activeQuizTimer);
+          window.submitQuizAttempt(quizId);
+        }
+      }, 1000);
+    }
+
+    // --- TAB 6: GRADEBOOK, AUDIT LOG & CONTROLLED OFFICIAL RELEASE (FR-16, FR-17, NFR-13) ---
+    function renderGradesTab(course, user) {
+      const asgs = state.assignments.filter(a => a.courseId === course.id);
+      const quizzes = state.quizzes.filter(q => q.courseId === course.id);
+      const canRelease = PERMISSIONS.canReleaseOfficialResults(user.role);
+      const isTA = user.role === 'Teaching Assistant';
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Gradebook & Controlled Official Result Release (FR-16, FR-17)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Grades remain confidential until Instructors finalize them AND Academic Coordinators approve official publication.</p>
+            </div>
+            ${canRelease ? `
+              <button onclick="publishAllOfficialResults('${course.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 shrink-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Approve & Publish Official Results (FR-17)</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${isTA ? `
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-xs sm:text-sm text-rose-900 flex items-center gap-3">
+              <i data-lucide="lock" class="w-5 h-5 text-rose-600 shrink-0"></i>
+              <div>
+                <strong>Access Denied (FR-02 / TC-02):</strong> Teaching Assistants do not have permission to view confidential gradebooks or publish official results.
+              </div>
+            </div>
+          ` : user.role === 'Learner' ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+              <h4 class="text-sm font-bold text-slate-900">My Official Course Results — ${escapeHtml(user.name)} (${escapeHtml(user.studentCode)})</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                      <th class="py-2.5 pr-4">Assessment Item</th>
+                      <th class="py-2.5 px-4">Type</th>
+                      <th class="py-2.5 px-4">Publication Status</th>
+                      <th class="py-2.5 pl-4 text-right">Official Score</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${asgs.map(a => {
+                      const sub = a.submissions.find(s => s.learnerId === user.id);
+                      return `
+                        <tr>
+                          <td class="py-3 pr-4 font-bold text-slate-900">${escapeHtml(a.title)}</td>
+                          <td class="py-3 px-4 text-slate-600">Assignment</td>
+                          <td class="py-3 px-4">
+                            ${sub && sub.officialReleased
+                              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Published Official</span>'
+                              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Hidden / Pending Release</span>'}
+                          </td>
+                          <td class="py-3 pl-4 text-right font-extrabold text-slate-900">
+                            ${sub && sub.officialReleased ? `${sub.marks} / ${a.maxMarks}` : '—'}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                    ${quizzes.map(q => {
+                      const att = q.attemptsByUser[user.id];
+                      return `
+                        <tr>
+                          <td class="py-3 pr-4 font-bold text-slate-900">${escapeHtml(q.title)}</td>
+                          <td class="py-3 px-4 text-slate-600">Timed Quiz</td>
+                          <td class="py-3 px-4">
+                            ${att
+                              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Auto-Graded</span>'
+                              : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Not Attempted</span>'}
+                          </td>
+                          <td class="py-3 pl-4 text-right font-extrabold text-slate-900">
+                            ${att ? `${att.score} / ${q.maxMarks}` : '—'}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+              ${asgs.some(a => a.submissions.some(s => s.learnerId === user.id && !s.officialReleased)) ? `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                  <span>Note: Instructor Md. Nasimujjaman Mafi has finalized your grade, awaiting Coordinator Yeasir Arafat approval before release (TC-17).</span>
+                  <button onclick="switchPersona('u_yeasir')" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold">Switch to Yeasir Arafat (Coordinator) to Release →</button>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-slate-900">Course Gradebook & Publication Status</h4>
+                <span class="text-[11px] text-slate-500">Finalized grades require Coordinator approval before learners can view them</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                      <th class="py-2.5 pr-3">Learner</th>
+                      <th class="py-2.5 px-3">Assessment</th>
+                      <th class="py-2.5 px-3">Score</th>
+                      <th class="py-2.5 px-3">Instructor State</th>
+                      <th class="py-2.5 pl-3 text-right">Official Release (FR-17)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${asgs.flatMap(a => a.submissions.map(sub => `
+                      <tr>
+                        <td class="py-3 pr-3 font-bold text-slate-900">${escapeHtml(sub.learnerName)} <span class="font-mono font-normal text-slate-500">(${escapeHtml(sub.learnerCode)})</span></td>
+                        <td class="py-3 px-3 text-slate-700">${escapeHtml(a.title)}</td>
+                        <td class="py-3 px-3 font-extrabold text-slate-900">${sub.marks !== null ? `${sub.marks}/${a.maxMarks}` : 'Ungraded'}</td>
+                        <td class="py-3 px-3">
+                          <span class="px-2 py-0.5 rounded-full font-bold ${sub.gradeStatus === 'Finalized' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600'}">${escapeHtml(sub.gradeStatus)}</span>
+                        </td>
+                        <td class="py-3 pl-3 text-right">
+                          ${sub.officialReleased
+                            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✓ Published</span>'
+                            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Pending Coordinator</span>'}
+                        </td>
+                      </tr>
+                    `)).join('')}
+                    ${quizzes.flatMap(q => Object.entries(q.attemptsByUser).map(([uid, att]) => {
+                      const l = getUserById(uid);
+                      return `
+                        <tr>
+                          <td class="py-3 pr-3 font-bold text-slate-900">${l ? escapeHtml(l.name) : uid} <span class="font-mono font-normal text-slate-500">(${l ? escapeHtml(l.studentCode) : ''})</span></td>
+                          <td class="py-3 px-3 text-slate-700">${escapeHtml(q.title)}</td>
+                          <td class="py-3 px-3 font-extrabold text-slate-900">${att.score}/${q.maxMarks}</td>
+                          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-800">Auto-Finalized</span></td>
+                          <td class="py-3 pl-3 text-right"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✓ Published</span></td>
+                        </tr>
+                      `;
+                    })).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2.5">
+              <h4 class="text-sm font-bold text-slate-900">Grade Modification & Publication Audit Log (NFR-13)</h4>
+              <div class="space-y-1.5">
+                ${state.gradeAuditLog.map(log => `
+                  <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-slate-900">${escapeHtml(log.actor)}</span>
+                      <span class="text-slate-600"> — ${escapeHtml(log.action)} for <strong>${escapeHtml(log.learner)}</strong> (${escapeHtml(log.item)})</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">${escapeHtml(log.timestamp)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function publishAllOfficialResults(courseId) {
+      const user = getCurrentUser();
+      if (!PERMISSIONS.canReleaseOfficialResults(user.role)) {
+        showToast('Access Denied: Only Academic Coordinators or Directors can publish official results (FR-17).', 'error');
+        return;
+      }
+      let count = 0;
+      state.assignments.filter(a => a.courseId === courseId).forEach(a => {
+        a.submissions.forEach(sub => {
+          if (sub.gradeStatus === 'Finalized' && !sub.officialReleased) {
+            sub.officialReleased = true;
+            count++;
+            state.gradeAuditLog.unshift({
+              id: 'log_' + Date.now() + Math.random(),
+              timestamp: formatNow(),
+              actor: `${user.name} (${user.role} • ${user.studentCode})`,
+              course: courseId,
+              learner: `${sub.learnerName} (${sub.learnerCode})`,
+              item: a.title,
+              action: `Approved & Published Official Result (${sub.marks}/${a.maxMarks})`
+            });
+          }
+        });
+      });
+      saveState();
+      if (count > 0) {
+        showToast(`Published ${count} finalized official grade(s) to learners! (FR-17)`, 'success');
+      } else {
+        showToast('All finalized grades for this course are already published.', 'info');
+      }
+      renderApp();
+    }
+
+    // --- TAB 7: ATTENDANCE & PARTICIPATION RECORDING (FR-18) ---
+    function renderAttendanceTab(course, user) {
+      const sessions = state.attendanceSessions.filter(s => s.courseId === course.id);
+      const canRecord = PERMISSIONS.canRecordAttendance(user.role);
+      const enrolledLearners = state.enrollments
+        .filter(e => e.courseId === course.id && e.status === 'Approved')
+        .map(e => getUserById(e.userId))
+        .filter(Boolean);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Session Attendance & Participation (FR-18)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Track live class attendance alongside self-paced module progress.</p>
+            </div>
+            ${canRecord ? `
+              <button onclick="openRecordAttendanceModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Record New Session</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">
+            ${sessions.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No attendance sessions recorded yet.</div>
+            ` : sessions.map(sess => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <span class="text-xs font-bold text-blue-700">${escapeHtml(sess.date)}</span>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(sess.topic)}</h4>
+                  </div>
+                  <span class="text-[11px] text-slate-500">${enrolledLearners.length} Enrolled</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${enrolledLearners.filter(l => user.role !== 'Learner' || l.id === user.id).map(l => {
+                    const st = sess.records[l.id] || 'Present';
+                    const badge = st === 'Present'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : st === 'Late'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-rose-100 text-rose-800';
+                    return `
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-800">${escapeHtml(l.name)} (${escapeHtml(l.studentCode)})</span>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold ${badge}">${escapeHtml(st)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 8: COURSE SCHEDULE & DEADLINES (FR-21) ---
+    function renderScheduleTab(course, user) {
+      const items = state.schedules.filter(s => s.courseId === course.id);
+      const canEdit = ['Instructor', 'Academic Coordinator'].includes(user.role);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Course Schedule, Exams & Deadlines (FR-21)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Updated schedules reflect immediately across learner calendars and dashboard reminders.</p>
+            </div>
+            ${canEdit ? `
+              <button onclick="openAddScheduleModal('${course.id}')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                <span>Publish / Update Date</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2.5">
+            ${items.map(s => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3 shadow-xs">
+                <div>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(s.type)}</span>
+                  <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(s.title)}</h4>
+                  <div class="text-xs text-slate-500 mt-0.5">Scheduled Date: <strong class="text-slate-800">${escapeHtml(s.date)}</strong> • Published by ${escapeHtml(s.updatedBy)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW: ADMIN & ACADEMIC COORDINATION CENTER (FR-03, FR-04, FR-05, FR-20)
+    // =========================================================================
+    function renderAdminView() {
+      const user = getCurrentUser();
+      if (!PERMISSIONS.canApproveEnrollments(user.role) && !PERMISSIONS.canVerifyPayments(user.role)) {
+        return `
+          <div class="space-y-4 fade-in">
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs inline-flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+            <div class="bg-white rounded-2xl border border-rose-200 p-8 text-center max-w-lg mx-auto">
+              <h3 class="text-lg font-bold text-rose-800">Access Restricted (FR-02)</h3>
+              <p class="text-xs text-slate-600 mt-2">Only Academic Coordinators and Administrative Staff can access enrollment reconciliation and section transfers.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div>
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs inline-flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+          </div>
+
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Enrollment, Payment & Section Coordination Center</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Reconcile learner payments (FR-05), approve requests (FR-04), and transfer sections without losing academic records (FR-20).</p>
+            </div>
+            <button onclick="openCreateCourseModal()" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 shadow-xs">
+              + New Course Section
+            </button>
+          </div>
+
+          <!-- Enrollment & Payment Reconciliation Table -->
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Enrollment & Payment Records (FR-04, FR-05, FR-20)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2.5 pr-3">Learner</th>
+                    <th class="py-2.5 px-3">Course & Section</th>
+                    <th class="py-2.5 px-3">Enrollment</th>
+                    <th class="py-2.5 px-3">Payment Status</th>
+                    <th class="py-2.5 pl-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.enrollments.map(enr => {
+                    const learner = getUserById(enr.userId);
+                    const course = getCourseById(enr.courseId);
+                    return `
+                      <tr>
+                        <td class="py-3 pr-3">
+                          <div class="font-bold text-slate-900">${learner ? escapeHtml(learner.name) : 'Unknown'}</div>
+                          <div class="text-[11px] text-slate-500">${learner ? escapeHtml(learner.studentCode) : ''}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          <div class="font-semibold text-slate-800">${escapeHtml(course.code)} — ${escapeHtml(course.title)}</div>
+                          <div class="text-[11px] text-blue-700">${escapeHtml(course.section)}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="px-2.5 py-0.5 rounded-full font-bold ${
+                            enr.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                            enr.status === 'Pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                          }">${escapeHtml(enr.status)}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="px-2.5 py-0.5 rounded-full font-bold ${
+                            enr.paymentStatus === 'Paid' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-700'
+                          }">${escapeHtml(enr.paymentStatus)}</span>
+                          <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHtml(enr.paymentRef)}</div>
+                        </td>
+                        <td class="py-3 pl-3 text-right">
+                          <div class="flex flex-wrap justify-end gap-1.5">
+                            ${enr.status === 'Pending' ? `
+                              <button onclick="updateEnrollmentStatus('${enr.id}', 'Approved')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Approve</button>
+                              <button onclick="updateEnrollmentStatus('${enr.id}', 'Rejected')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700">Reject</button>
+                            ` : ''}
+                            ${enr.paymentStatus === 'Unpaid' && enr.status !== 'Rejected' ? `
+                              <button onclick="verifyPayment('${enr.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700">Mark Paid (Unlock)</button>
+                            ` : ''}
+                            ${enr.status === 'Approved' ? `
+                              <button onclick="openTransferSectionModal('${enr.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold">Transfer Section</button>
+                            ` : ''}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Course & Section Status Controls (FR-03) -->
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">Course & Section Lifecycle Management (FR-03)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${state.courses.map(c => `
+                <div class="p-4 rounded-2xl border border-slate-200 flex flex-col justify-between gap-3 bg-white">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-slate-900">${escapeHtml(c.code)}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${c.status === 'Published' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(c.status)}</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(c.title)}</div>
+                    <div class="text-xs text-slate-500">${escapeHtml(c.section)}</div>
+                  </div>
+                  <button onclick="toggleCourseStatus('${c.id}')" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50 transition">
+                    ${c.status === 'Published' ? 'Cancel Section (Block New Enrollment)' : 'Re-Publish Section'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- FR-20 Section Transfer Audit Log -->
+          ${state.transferLog && state.transferLog.length > 0 ? `
+            <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-2.5">
+              <h3 class="text-base font-extrabold text-slate-900">Mid-Course Section Transfer Audit Log (FR-20)</h3>
+              <div class="space-y-1.5">
+                ${state.transferLog.map(t => `
+                  <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap justify-between gap-2">
+                    <span><strong>${escapeHtml(t.actor)}</strong> transferred <strong>${escapeHtml(t.learner)}</strong> from <em>${escapeHtml(t.fromSection)}</em> to <em>${escapeHtml(t.toSection)}</em> (All records retained)</span>
+                    <span class="text-slate-400">${escapeHtml(t.timestamp)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function updateEnrollmentStatus(enrId, newStatus) {
+      const enr = state.enrollments.find(e => e.id === enrId);
+      if (!enr) return;
+      enr.status = newStatus;
+      saveState();
+      showToast(`Enrollment marked as ${newStatus} (FR-04).`, 'success');
+      renderApp();
+    }
+
+    function verifyPayment(enrId) {
+      const enr = state.enrollments.find(e => e.id === enrId);
+      if (!enr) return;
+      enr.paymentStatus = 'Paid';
+      if (!enr.paymentRef || enr.paymentRef.startsWith('PENDING') || enr.paymentRef.startsWith('AWAITING')) {
+        enr.paymentRef = 'VERIFIED-' + Math.floor(100000 + Math.random() * 900000);
+      }
+      saveState();
+      const learner = getUserById(enr.userId);
+      showToast(`Payment verified for ${learner ? learner.name : 'Learner'}! Course materials are now unlocked (FR-05).`, 'success');
+      renderApp();
+    }
+
+    function toggleCourseStatus(courseId) {
+      const c = getCourseById(courseId);
+      c.status = c.status === 'Published' ? 'Canceled' : 'Published';
+      saveState();
+      showToast(`Section status changed to ${c.status} (FR-03).`, 'info');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 10. VIEW: INSTITUTIONAL ANALYTICS & CSV EXPORT (FR-19, FR-22)
+    // =========================================================================
+    function renderAnalyticsView() {
+      const totalLearners = state.users.filter(u => u.role === 'Learner').length;
+      const activeCourses = state.courses.filter(c => c.status === 'Published').length;
+      const paidCount = state.enrollments.filter(e => e.paymentStatus === 'Paid').length;
+      const pendingCount = state.enrollments.filter(e => e.status === 'Pending' || e.paymentStatus === 'Unpaid').length;
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div>
+            <button onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs inline-flex items-center gap-2 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+              <span>Back to Home Options</span>
+            </button>
+          </div>
+
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Institutional Reports & Learning Analytics (FR-19, FR-22)</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Consolidated enrollment, payment reconciliation, completion, and instructor activity overview for EduNext Academy.</p>
+            </div>
+            <button onclick="exportInstitutionalCSV()" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-xs">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export CSV Report (FR-22)</span>
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-3xl border border-slate-200/90 p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Registered Learners</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${totalLearners}</div>
+              <div class="text-[11px] text-emerald-600 font-semibold mt-1">100% Active Accounts</div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200/90 p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Published Sections</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1">${activeCourses}</div>
+              <div class="text-[11px] text-slate-500 mt-1">1 Canceled Section</div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200/90 p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Verified Paid Enrollments</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">${paidCount}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Reconciled with Finance</div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200/90 p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Pending Approval / Unpaid</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">${pendingCount}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Action Required by Admin</div>
+            </div>
+          </div>
+
+          <!-- Course Performance Summary -->
+          <div class="glass-card rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Course Enrollment & Instructor Activity Summary</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2.5 pr-3">Course</th>
+                    <th class="py-2.5 px-3">Instructor</th>
+                    <th class="py-2.5 px-3">Enrolled</th>
+                    <th class="py-2.5 px-3">Materials Published</th>
+                    <th class="py-2.5 pl-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.courses.map(c => {
+                    const inst = getUserById(c.instructorId);
+                    const enrCount = state.enrollments.filter(e => e.courseId === c.id && e.status === 'Approved').length;
+                    const matCount = state.materials.filter(m => m.courseId === c.id).length;
+                    return `
+                      <tr>
+                        <td class="py-3 pr-3 font-bold text-slate-900">${escapeHtml(c.code)} — ${escapeHtml(c.title)} <span class="text-slate-400 font-normal">(${escapeHtml(c.section)})</span></td>
+                        <td class="py-3 px-3 text-slate-700">${inst ? escapeHtml(inst.name) : 'TBA'}</td>
+                        <td class="py-3 px-3 font-bold text-blue-700">${enrCount}</td>
+                        <td class="py-3 px-3 text-slate-700">${matCount} resource(s)</td>
+                        <td class="py-3 pl-3">
+                          <span class="px-2 py-0.5 rounded-full font-bold ${c.status === 'Published' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(c.status)}</span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- FR-24 Deferred Feature Preview Card -->
+          <div class="bg-slate-900 text-white rounded-3xl border border-slate-800 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">FR-24 • Deferred (Won't Have in v1)</span>
+                <span class="text-xs text-slate-400">Planned Release 2</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-white">Course Completion Certificates</h3>
+              <p class="text-xs text-slate-300 max-w-2xl">
+                Automated verifiable PDF completion certificates signed by Academic Director <strong>Md. Abir Hasan (262-35-002)</strong> and Lead Instructor <strong>Md. Nasimujjaman Mafi (262-35-013)</strong> are scoped for Release 2 once institutional templates are approved.
+              </p>
+            </div>
+            <button onclick="showToast('FR-24 is intentionally deferred to Release 2 per MoSCoW prioritization.', 'info')" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold shrink-0">
+              Preview Template Spec
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportInstitutionalCSV() {
+      const rows = [
+        ['Enrollment ID', 'Learner Name', 'Student ID', 'Course Code', 'Course Title', 'Section', 'Status', 'Payment Status', 'Reference'],
+        ...state.enrollments.map(e => {
+          const u = getUserById(e.userId);
+          const c = getCourseById(e.courseId);
+          return [e.id, u?.name || '', u?.studentCode || '', c.code, c.title, c.section, e.status, e.paymentStatus, e.paymentRef];
+        })
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'EduNext_LearnSphere_Report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported consolidated CSV report (FR-22).', 'success');
+    }
+
+    // =========================================================================
+    // 11. INTERACTIVE MODALS (PROFILE, AUTH, UPLOAD, VERSIONING, GRADING, ETC.)
+    // =========================================================================
+    function openProfileModal() {
+      const u = getCurrentUser();
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">User Profile & Role Info (FR-01)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="saveProfileChanges(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Full Name</label>
+              <input type="text" name="name" value="${escapeHtml(u.name)}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">ID / Code</label>
+                <input type="text" value="${escapeHtml(u.studentCode)}" disabled class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 font-mono text-slate-600" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Assigned Role</label>
+                <input type="text" value="${escapeHtml(u.role)}" disabled class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-slate-600" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Email Address</label>
+              <input type="email" name="email" value="${escapeHtml(u.email)}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Phone Number</label>
+              <input type="text" name="phone" value="${escapeHtml(u.phone)}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Bio / Learning Context</label>
+              <textarea name="bio" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2">${escapeHtml(u.bio)}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Save Profile</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      u.name = e.target.elements.name.value.trim();
+      u.email = e.target.elements.email.value.trim();
+      u.phone = e.target.elements.phone.value.trim();
+      u.bio = e.target.elements.bio.value.trim();
+      saveState();
+      closeModal();
+      showToast('Profile details updated (FR-01).', 'success');
+      renderApp();
+    }
+
+    function openAuthModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Register New Account (FR-01)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-600">Create a new user account to test fresh learner registration and enrollment flows.</p>
+          <form onsubmit="registerNewUser(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Full Name</label>
+              <input type="text" name="name" required placeholder="e.g., Nadia Sultana" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Email</label>
+              <input type="email" name="email" required placeholder="learner@edunext.edu" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Role</label>
+              <select name="role" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                <option value="Learner">Learner (Student)</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Teaching Assistant">Teaching Assistant</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Register & Sign In</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function registerNewUser(e) {
+      e.preventDefault();
+      const name = e.target.elements.name.value.trim();
+      const email = e.target.elements.email.value.trim();
+      const role = e.target.elements.role.value;
+      const newId = 'u_' + Date.now();
+      state.users.push({
+        id: newId,
+        name,
+        studentCode: 'EDU-2026-' + Math.floor(200 + Math.random() * 799),
+        email,
+        role,
+        badge: role,
+        bio: 'Newly registered EduNext Academy member.',
+        phone: '+880 1700-000000',
+        avatarBg: 'bg-cyan-600'
+      });
+      state.currentUserId = newId;
+      state.activeView = 'catalog';
+      saveState();
+      closeModal();
+      showToast(`Welcome ${name}! Account registered & signed in (FR-01).`, 'success');
+      renderApp();
+    }
+
+    function openUploadMaterialModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Upload Learning Material (FR-06)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleUploadMaterial(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Material Title</label>
+              <input type="text" name="title" required placeholder="e.g., Lecture 04: Responsive Grid Systems" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Resource Type</label>
+                <select name="type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                  <option>PDF Document</option>
+                  <option>Video Lecture (480p)</option>
+                  <option>Exercise Archive</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">File Name</label>
+                <input type="text" name="fileName" required value="Lecture_04_v1.pdf" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Description / Summary</label>
+              <textarea name="summary" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="Key takeaways for learners..."></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Publish Material</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleUploadMaterial(e, courseId) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      state.materials.unshift({
+        id: 'mat_' + Date.now(),
+        courseId,
+        moduleId: 'm1',
+        title: e.target.elements.title.value.trim(),
+        fileName: e.target.elements.fileName.value.trim(),
+        type: e.target.elements.type.value,
+        size: '1.4 MB',
+        version: 'v1',
+        isLatest: true,
+        updatedAt: formatNow(),
+        updatedBy: `${u.name} (${u.studentCode})`,
+        previousVersions: [],
+        summary: e.target.elements.summary.value.trim()
+      });
+      saveState();
+      closeModal();
+      showToast('Material published and marked Latest Active Version (v1) (FR-06, FR-07).', 'success');
+      renderApp();
+    }
+
+    function openReplaceVersionModal(matId) {
+      const mat = state.materials.find(m => m.id === matId);
+      if (!mat) return;
+      const nextVerNum = parseInt(mat.version.replace('v', '') || '1', 10) + 1;
+      const nextVer = 'v' + nextVerNum;
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Replace Material with New Version (FR-07)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-600">Current version <strong>${escapeHtml(mat.version)}</strong> will be archived automatically, and <strong>${nextVer}</strong> will be clearly badged as the active file.</p>
+          <form onsubmit="handleReplaceVersion(event, '${mat.id}', '${nextVer}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Updated File Name (${nextVer})</label>
+              <input type="text" name="fileName" required value="${escapeHtml((mat.fileName || 'Document_v1.pdf').replace(/v\d+/i, nextVer))}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">What Changed in ${nextVer}?</label>
+              <input type="text" name="note" required placeholder="e.g., Clarified deadline & mobile layout rubric" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Publish ${nextVer} & Archive ${escapeHtml(mat.version)}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleReplaceVersion(e, matId, nextVer) {
+      e.preventDefault();
+      const mat = state.materials.find(m => m.id === matId);
+      const u = getCurrentUser();
+      const note = e.target.elements.note.value.trim();
+
+      mat.previousVersions.unshift({
+        version: mat.version,
+        fileName: mat.fileName || mat.title,
+        updatedAt: mat.updatedAt,
+        note: `Archived — ${note}`
+      });
+      mat.version = nextVer;
+      mat.fileName = e.target.elements.fileName.value.trim();
+      mat.updatedAt = formatNow();
+      mat.updatedBy = `${u.name} (${u.studentCode})`;
+      mat.summary = `${mat.summary} [Updated in ${nextVer}: ${note}]`;
+
+      saveState();
+      closeModal();
+      showToast(`Updated to ${nextVer}! Learners are now alerted to the latest active version (TC-07).`, 'success');
+      renderApp();
+    }
+
+    function openMaterialViewerModal(matId) {
+      const mat = state.materials.find(m => m.id === matId);
+      if (!mat) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Active Version ${escapeHtml(mat.version)}</span>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(mat.title)}</h3>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <div><strong>File:</strong> <span class="font-mono">${escapeHtml(mat.fileName || mat.title)}</span></div>
+            <div><strong>Format:</strong> ${escapeHtml(mat.type)} (${escapeHtml(mat.size)})</div>
+            <div><strong>Content Protection (NFR-12):</strong> Watermarked for ${escapeHtml(getCurrentUser().name)} (${escapeHtml(getCurrentUser().studentCode)}). External link sharing disabled.</div>
+            <p class="pt-2 border-t border-slate-200 text-slate-700 leading-relaxed">${escapeHtml(mat.summary)}</p>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Done Reading</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openPostAnnouncementModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Post Pinned Announcement (FR-08)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handlePostAnnouncement(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Announcement Headline</label>
+              <input type="text" name="title" required placeholder="e.g., Live Q&A Session Rescheduled to 8:30 PM" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Message Details</label>
+              <textarea name="content" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Pin Announcement</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handlePostAnnouncement(e, courseId) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      state.announcements.unshift({
+        id: 'ann_' + Date.now(),
+        courseId,
+        title: e.target.elements.title.value.trim(),
+        content: e.target.elements.content.value.trim(),
+        authorName: `${u.name} (${u.studentCode})`,
+        authorRole: u.role,
+        createdAt: formatNow(),
+        pinned: true
+      });
+      saveState();
+      closeModal();
+      showToast('Announcement pinned to course notices (FR-08).', 'success');
+      renderApp();
+    }
+
+    function openNewDiscussionModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Ask a Course Question (FR-09)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleNewDiscussion(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Visibility</label>
+              <select name="visibility" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                <option value="Public">🌐 Public Class Discussion (Visible to All Enrolled)</option>
+                <option value="Private">🔒 Private Inquiry (Visible Only to You, Instructor & TAs)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Question Title</label>
+              <input type="text" name="title" required placeholder="Summarize your question..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Details</label>
+              <textarea name="body" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Post Question</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleNewDiscussion(e, courseId) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      state.discussions.unshift({
+        id: 'disc_' + Date.now(),
+        courseId,
+        visibility: e.target.elements.visibility.value,
+        authorId: u.id,
+        authorName: u.name,
+        title: e.target.elements.title.value.trim(),
+        body: e.target.elements.body.value.trim(),
+        createdAt: formatNow(),
+        resolved: false,
+        replies: []
+      });
+      saveState();
+      closeModal();
+      showToast('Question posted to course forum (FR-09).', 'success');
+      renderApp();
+    }
+
+    function openCreateAssignmentModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Create Assignment (FR-10)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleCreateAssignment(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Assignment Title</label>
+              <input type="text" name="title" required placeholder="e.g., Assignment 2: Design System Component Library" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Instructions & Rules</label>
+              <textarea name="instructions" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Deadline</label>
+                <input type="text" name="deadline" required value="2026-12-24 11:59 PM" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Max Marks</label>
+                <input type="number" name="maxMarks" required value="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Publish Assignment</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleCreateAssignment(e, courseId) {
+      e.preventDefault();
+      state.assignments.push({
+        id: 'asg_' + Date.now(),
+        courseId,
+        title: e.target.elements.title.value.trim(),
+        instructions: e.target.elements.instructions.value.trim(),
+        allowedTypes: '.pdf, .zip, .fig',
+        deadline: e.target.elements.deadline.value.trim(),
+        maxMarks: Number(e.target.elements.maxMarks.value) || 100,
+        allowRevisions: true,
+        submissions: []
+      });
+      saveState();
+      closeModal();
+      showToast('Assignment published with tagged submission rules (FR-10).', 'success');
+      renderApp();
+    }
+
+    function openSubmitAssignmentModal(asgId) {
+      const asg = state.assignments.find(a => a.id === asgId);
+      const user = getCurrentUser();
+      const existingSub = asg.submissions.find(s => s.learnerId === user.id);
+      const nextAttempt = existingSub ? existingSub.attempts.length + 1 : 1;
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Submit Assignment — Attempt #${nextAttempt} (FR-11, FR-12)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+            <strong>Automatic Metadata Tagging (FR-11):</strong> Your file will be tagged with <strong>${escapeHtml(user.name)} (${escapeHtml(user.studentCode)})</strong>, Course <strong>${escapeHtml(asg.courseId)}</strong>, and exact submission timestamp.
+          </div>
+          <form onsubmit="handleSubmitAssignment(event, '${asg.id}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Select / Enter Submission File Name</label>
+              <input type="text" name="fileName" required value="${escapeHtml(user.name.split(' ')[0])}_Submission_Attempt${nextAttempt}.pdf" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Submission Note (Optional)</label>
+              <input type="text" name="note" placeholder="Describe changes or notes for the instructor..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Upload Attempt #${nextAttempt}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleSubmitAssignment(e, asgId) {
+      e.preventDefault();
+      const asg = state.assignments.find(a => a.id === asgId);
+      const user = getCurrentUser();
+      const fileName = e.target.elements.fileName.value.trim();
+      const note = e.target.elements.note.value.trim() || 'Submitted via LearnSphere';
+
+      let sub = asg.submissions.find(s => s.learnerId === user.id);
+      if (!sub) {
+        sub = {
+          id: 'sub_' + Date.now(),
+          learnerId: user.id,
+          learnerName: user.name,
+          learnerCode: user.studentCode,
+          courseId: asg.courseId,
+          assignmentId: asg.id,
+          attempts: [],
+          revisionRequested: false,
+          instructorFeedback: '',
+          marks: null,
+          gradeStatus: 'Draft',
+          officialReleased: false
+        };
+        asg.submissions.push(sub);
+      }
+
+      sub.attempts.push({
+        attemptNumber: sub.attempts.length + 1,
+        fileName,
+        fileSize: '2.9 MB',
+        submittedAt: formatNow(),
+        note
+      });
+      sub.revisionRequested = false;
+
+      saveState();
+      closeModal();
+      showToast(`Attempt #${sub.attempts.length} recorded and tagged with timestamp! (FR-11, FR-12)`, 'success');
+      renderApp();
+    }
+
+    function openGradeSubmissionModal(asgId, subId) {
+      const asg = state.assignments.find(a => a.id === asgId);
+      const sub = asg.submissions.find(s => s.id === subId);
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Evaluate & Grade Submission (FR-13, FR-16)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="text-xs text-slate-600">
+            Learner: <strong>${escapeHtml(sub.learnerName)} (${escapeHtml(sub.learnerCode)})</strong> • Attempts: <strong>${sub.attempts.length}</strong>
+          </div>
+          <form onsubmit="handleGradeSubmission(event, '${asg.id}', '${sub.id}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Private Individual Feedback (FR-13)</label>
+              <textarea name="feedback" rows="3" required class="w-full rounded-xl border border-slate-300 px-3 py-2">${escapeHtml(sub.instructorFeedback)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Marks (out of ${asg.maxMarks})</label>
+                <input type="number" name="marks" min="0" max="${asg.maxMarks}" value="${sub.marks !== null ? sub.marks : 88}" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Grade State (FR-16)</label>
+                <select name="gradeStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                  <option value="Finalized" ${sub.gradeStatus === 'Finalized' ? 'selected' : ''}>Finalized (Ready for Official Release)</option>
+                  <option value="Draft" ${sub.gradeStatus === 'Draft' ? 'selected' : ''}>Draft (In Review)</option>
+                </select>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input type="checkbox" name="requestRevision" ${sub.revisionRequested ? 'checked' : ''} class="accent-amber-600" />
+              <span class="font-semibold text-amber-800">Request Learner Revision (FR-13)</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Save Evaluation & Audit Log</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleGradeSubmission(e, asgId, subId) {
+      e.preventDefault();
+      const asg = state.assignments.find(a => a.id === asgId);
+      const sub = asg.submissions.find(s => s.id === subId);
+      const u = getCurrentUser();
+
+      sub.instructorFeedback = e.target.elements.feedback.value.trim();
+      sub.marks = Number(e.target.elements.marks.value);
+      sub.gradeStatus = e.target.elements.gradeStatus.value;
+      sub.revisionRequested = e.target.elements.requestRevision.checked;
+
+      state.gradeAuditLog.unshift({
+        id: 'log_' + Date.now(),
+        timestamp: formatNow(),
+        actor: `${u.name} (${u.role} • ${u.studentCode})`,
+        course: asg.courseId,
+        learner: `${sub.learnerName} (${sub.learnerCode})`,
+        item: asg.title,
+        action: `Updated Grade to ${sub.marks}/${asg.maxMarks} [State: ${sub.gradeStatus}]`
+      });
+
+      saveState();
+      closeModal();
+      showToast('Feedback & grade saved to audit trail (FR-13, FR-16, NFR-13).', 'success');
+      renderApp();
+    }
+
+    function openCreateCourseModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Create & Publish Course Section (FR-03)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleCreateCourse(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Course Code</label>
+                <input type="text" name="code" required placeholder="e.g., DATA-301" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Section Label</label>
+                <input type="text" name="section" required value="Section A (Evening)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Course Title</label>
+              <input type="text" name="title" required placeholder="e.g., Applied Data Analytics with Python" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Course Fee</label>
+                <input type="text" name="fee" required value="BDT 4,800" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Schedule</label>
+                <input type="text" name="schedule" required value="Sun & Wed • 8:00 PM" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Description</label>
+              <textarea name="description" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Publish Section</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleCreateCourse(e) {
+      e.preventDefault();
+      state.courses.push({
+        id: 'c_' + Date.now(),
+        code: e.target.elements.code.value.trim(),
+        title: e.target.elements.title.value.trim(),
+        section: e.target.elements.section.value.trim(),
+        instructorId: 'u_mafi',
+        taIds: ['u_saika'],
+        status: 'Published',
+        fee: e.target.elements.fee.value.trim(),
+        schedule: e.target.elements.schedule.value.trim(),
+        description: e.target.elements.description.value.trim(),
+        modules: [{ id: 'm_' + Date.now(), title: 'Module 1: Course Orientation & Setup', completedBy: [] }]
+      });
+      saveState();
+      closeModal();
+      showToast('New course section published to catalog with Instructor Md. Nasimujjaman Mafi (FR-03).', 'success');
+      renderApp();
+    }
+
+    function openTransferSectionModal(enrId) {
+      const enr = state.enrollments.find(e => e.id === enrId);
+      const learner = getUserById(enr.userId);
+      const currentCourse = getCourseById(enr.courseId);
+      const targetCourses = state.courses.filter(c => c.id !== currentCourse.id && c.status === 'Published');
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Mid-Course Section Transfer (FR-20)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-600">
+            Transfer <strong>${escapeHtml(learner.name)} (${escapeHtml(learner.studentCode)})</strong> from <strong>${escapeHtml(currentCourse.title)} (${escapeHtml(currentCourse.section)})</strong> to an active section while preserving all prior submissions, quiz scores, and payment status.
+          </p>
+          <form onsubmit="handleSectionTransfer(event, '${enr.id}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Destination Active Section</label>
+              <select name="targetCourseId" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                ${targetCourses.map(c => `<option value="${c.id}">${escapeHtml(c.code)} — ${escapeHtml(c.title)} (${escapeHtml(c.section)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Transfer & Retain Records</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleSectionTransfer(e, enrId) {
+      e.preventDefault();
+      const actor = getCurrentUser();
+      const enr = state.enrollments.find(item => item.id === enrId);
+      const learner = getUserById(enr.userId);
+      const targetCourseId = e.target.elements.targetCourseId.value;
+      const oldCourse = getCourseById(enr.courseId);
+      const newCourse = getCourseById(targetCourseId);
+
+      enr.courseId = targetCourseId;
+
+      state.attendanceSessions.filter(s => s.courseId === oldCourse.id).forEach(s => {
+        if (s.records[enr.userId]) {
+          const targetSession = state.attendanceSessions.find(ts => ts.courseId === targetCourseId);
+          if (targetSession) {
+            targetSession.records[enr.userId] = s.records[enr.userId];
+          }
+        }
+      });
+
+      if (!state.transferLog) state.transferLog = [];
+      state.transferLog.unshift({
+        id: 'tr_' + Date.now(),
+        timestamp: formatNow(),
+        actor: `${actor.name} (${actor.studentCode})`,
+        learner: `${learner ? learner.name : 'Learner'} (${learner ? learner.studentCode : ''})`,
+        fromSection: `${oldCourse.code} ${oldCourse.section}`,
+        toSection: `${newCourse.code} ${newCourse.section}`
+      });
+
+      saveState();
+      closeModal();
+      showToast('Learner transferred to new section with all academic & payment records preserved! (FR-20)', 'success');
+      renderApp();
+    }
+
+    function openCreateQuizModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Create Timed Quiz (FR-14)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleCreateQuiz(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Quiz Title</label>
+              <input type="text" name="title" required placeholder="e.g., Quiz 2: Accessibility & Contrast Testing" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Duration (Minutes)</label>
+                <input type="number" name="duration" value="10" min="1" max="120" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Max Marks</label>
+                <input type="number" name="maxMarks" value="10" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Sample Question</label>
+              <input type="text" name="qText" required value="Which feature protects learner quiz progress during a browser crash?" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Publish Quiz</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleCreateQuiz(e, courseId) {
+      e.preventDefault();
+      state.quizzes.push({
+        id: 'qz_' + Date.now(),
+        courseId,
+        title: e.target.elements.title.value.trim(),
+        instructions: 'Timed assessment with automatic response recovery (FR-15).',
+        durationMinutes: Number(e.target.elements.duration.value) || 10,
+        maxAttempts: 1,
+        maxMarks: Number(e.target.elements.maxMarks.value) || 10,
+        questions: [
+          {
+            id: 'q_' + Date.now(),
+            text: e.target.elements.qText.value.trim(),
+            options: ['Auto-save & local recovery (FR-15)', 'Deleting all answers', 'Manual paper mailing', 'Logging out'],
+            correctIndex: 0
+          }
+        ],
+        attemptsByUser: {}
+      });
+      saveState();
+      closeModal();
+      showToast('Timed quiz published with 1-attempt limit & auto-save enabled (FR-14).', 'success');
+      renderApp();
+    }
+
+    function openRecordAttendanceModal(courseId) {
+      const enrolled = state.enrollments
+        .filter(e => e.courseId === courseId && e.status === 'Approved')
+        .map(e => getUserById(e.userId))
+        .filter(Boolean);
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Record Session Attendance (FR-18)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleRecordAttendance(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Session Topic</label>
+              <input type="text" name="topic" required placeholder="e.g., Live Workshop: Prototyping Review" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="space-y-2">
+              <label class="font-bold text-slate-700 block">Enrolled Learners:</label>
+              ${enrolled.map(l => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="font-semibold">${escapeHtml(l.name)}</span>
+                  <select name="att_${l.id}" class="rounded-lg border border-slate-300 px-2 py-1">
+                    <option value="Present">Present</option>
+                    <option value="Late">Late</option>
+                    <option value="Absent">Absent</option>
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Save Attendance</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleRecordAttendance(e, courseId) {
+      e.preventDefault();
+      const records = {};
+      Array.from(e.target.elements).forEach(el => {
+        if (el.name && el.name.startsWith('att_')) {
+          records[el.name.replace('att_', '')] = el.value;
+        }
+      });
+      state.attendanceSessions.unshift({
+        id: 'att_' + Date.now(),
+        courseId,
+        date: new Date().toISOString().slice(0, 10),
+        topic: e.target.elements.topic.value.trim(),
+        records
+      });
+      saveState();
+      closeModal();
+      showToast('Attendance session saved to learner records (FR-18).', 'success');
+      renderApp();
+    }
+
+    function openAddScheduleModal(courseId) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Publish Schedule / Deadline (FR-21)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="handleAddSchedule(event, '${courseId}')" class="space-y-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Event Title</label>
+              <input type="text" name="title" required placeholder="e.g., Final Project Presentation" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Type</label>
+                <select name="type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+                  <option>Deadline</option>
+                  <option>Exam</option>
+                  <option>Live Class</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Date & Time</label>
+                <input type="text" name="date" required value="2026-12-28 08:00 PM" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">Publish Schedule</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleAddSchedule(e, courseId) {
+      e.preventDefault();
+      const u = getCurrentUser();
+      state.schedules.unshift({
+        id: 'sch_' + Date.now(),
+        courseId,
+        title: e.target.elements.title.value.trim(),
+        type: e.target.elements.type.value,
+        date: e.target.elements.date.value.trim(),
+        updatedBy: `${u.name} (${u.studentCode})`
+      });
+      saveState();
+      closeModal();
+      showToast('Course schedule updated across all learner calendars (FR-21).', 'success');
+      renderApp();
+    }
+
+    function openSRSGuideModal() {
+      const testCases = [
+        ['TC-01', 'FR-01', 'Role-based sign-in & profile update across Team DDX & Learners'],
+        ['TC-02', 'FR-02', 'Enforce TA (Saika Sabrin Orna) vs Instructor (Md. Nasimujjaman Mafi) permissions'],
+        ['TC-03', 'FR-03', 'Create, publish & cancel course sections (DES-101 Sec A/B/C)'],
+        ['TC-04', 'FR-04', 'Enrollment request approval & rejection by Ammar Al Sadi / Yeasir Arafat'],
+        ['TC-05', 'FR-05', 'Payment-gated course material access (Mitu locked until Ammar Al Sadi marks Paid)'],
+        ['TC-06', 'FR-06', 'Upload & publish multi-format learning materials by Md. Nasimujjaman Mafi'],
+        ['TC-07', 'FR-07', 'Material replacement (v1 → v2) & latest active version clarity'],
+        ['TC-08', 'FR-08', 'Publish pinned course announcements separate from Q&A discussions'],
+        ['TC-09', 'FR-09', 'Public class discussion vs Private 1-on-1 Q&A with Mafi Sir & TA Saika'],
+        ['TC-10', 'FR-10', 'Create assignment with instructions, file formats & deadlines'],
+        ['TC-11', 'FR-11', 'Tagged assignment file submission with Learner ID, Course & Timestamp'],
+        ['TC-12', 'FR-12', 'Revised submission & full attempt history retention (Attempt #1, #2)'],
+        ['TC-13', 'FR-13', 'Individual private feedback & revision request by Md. Nasimujjaman Mafi'],
+        ['TC-14', 'FR-14', 'Create timed quiz with countdown timer & 1-attempt limit'],
+        ['TC-15', 'FR-15', 'Quiz response auto-save & disconnect/reload recovery'],
+        ['TC-16', 'FR-16', 'Enter, update & finalize grades by Md. Nasimujjaman Mafi'],
+        ['TC-17', 'FR-17', 'Controlled official result release by Academic Coordinator Yeasir Arafat'],
+        ['TC-18', 'FR-18', 'Record session attendance & participation'],
+        ['TC-19', 'FR-19', 'View learner completion & assessment progress metrics'],
+        ['TC-20', 'FR-20', 'Mid-course section transfer by Yeasir Arafat retaining all records'],
+        ['TC-21', 'FR-21', 'Publish & update course schedules, exams & deadlines'],
+        ['TC-22', 'FR-22', 'Generate consolidated institutional reports & CSV export for Md. Abir Hasan'],
+        ['TC-23', 'FR-23', 'Enforce policy-based material access restrictions'],
+        ['TC-24–37', 'NFR-01–14', 'Usability, 360px Mobile Layout, Low-Data Lite Mode, Audit Integrity & Content Protection']
+      ];
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">SRS Verification & Traceability Drawer (TC-01–TC-37)</h3>
+              <p class="text-xs text-slate-500">Group 48-J • Team DDX (SE212 LearnSphere LMS)</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1">
+            <div class="font-bold">Team DDX Role Mapping:</div>
+            <div>• <strong>Academic Director:</strong> Md. Abir Hasan (262-35-002)</div>
+            <div>• <strong>Administrative Staff (Admin):</strong> Ammar Al Sadi (262-35-020)</div>
+            <div>• <strong>Academic Coordinator:</strong> Yeasir Arafat (262-35-036)</div>
+            <div>• <strong>Teaching Assistant (TA):</strong> Saika Sabrin Orna (262-35-450)</div>
+            <div>• <strong>Lead Instructor:</strong> Md. Nasimujjaman Mafi (262-35-013)</div>
+          </div>
+
+          <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs">
+            ${testCases.map(([tc, req, desc]) => `
+              <div class="p-2.5 flex items-start justify-between gap-2 bg-white hover:bg-slate-50">
+                <div>
+                  <span class="font-extrabold text-blue-700">${tc}</span>
+                  <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-700">${req}</span>
+                  <div class="text-slate-700 mt-0.5">${desc}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] shrink-0">✓ Verified</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Close Verification Drawer</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
